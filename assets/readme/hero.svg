@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="340" viewBox="0 0 1200 340"
+     role="img" aria-labelledby="sk-hero-title sk-hero-desc">
+  <title id="sk-hero-title">SecKanban — 安全情报看板</title>
+  <desc id="sk-hero-desc">DeepSeek Harness 插件：漏洞、标讯、安全资讯、论文与 AI 前沿聚合在一个侧栏看板，每日自动刷新。右侧为看板简化示意（2026 年 11 月真实数据）。</desc>
+
+  <defs>
+    <linearGradient id="sk-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#58A6FF" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#58A6FF" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="340" rx="24" fill="#0A0E14"/>
+
+  <!-- ===== 左：价值陈述 ===== -->
+  <g id="title-block" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <text x="56" y="64" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+          font-size="15" letter-spacing="2.5" fill="#7D8590">DEEPSEEK HARNESS · SECURITY INTELLIGENCE PLUGIN</text>
+
+    <text x="54" y="130" font-size="68" font-weight="800" fill="#E6EDF3">SecKanban</text>
+    <text x="56" y="168" font-size="25" font-weight="600" fill="#C9D4E0">安全情报看板 · Security Intelligence Kanban</text>
+    <text x="56" y="194" font-size="17" font-style="italic" fill="#8B98A9">One sidebar entry — every security feed on one board.</text>
+
+    <text x="56" y="230" font-size="19" fill="#AEB9C6">漏洞 · 标讯 · 资讯 · 论文 · AI 前沿 — 五个内置源页签</text>
+    <text x="56" y="256" font-size="19" fill="#AEB9C6">每日自动刷新 · 后台 agent 采集 · 明细一键 导出CSV</text>
+
+    <text x="56" y="288" font-size="19" font-weight="600" fill="#58A6FF">＋ 导入一个 Skill ＝ 多一个源页签</text>
+  </g>
+
+  <!-- ===== 右：看板简化示意（真实数据，2026-11-28 快照） ===== -->
+  <g id="project-proof" transform="translate(648 36)"
+     font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <rect width="496" height="268" rx="16" fill="#11161F" stroke="#1F2630"/>
+
+    <!-- 源页签 -->
+    <g id="mock-tabs">
+      <rect x="14" y="14" width="92" height="28" rx="7" fill="#1B2530" stroke="#58A6FF"/>
+      <text x="60" y="33" font-size="16" font-weight="600" fill="#E6EDF3" text-anchor="middle">漏洞情报</text>
+      <rect x="114" y="14" width="58" height="28" rx="7" fill="#161C26" stroke="#232B36"/>
+      <text x="143" y="33" font-size="16" fill="#8B98A9" text-anchor="middle">标讯</text>
+      <rect x="180" y="14" width="58" height="28" rx="7" fill="#161C26" stroke="#232B36"/>
+      <text x="209" y="33" font-size="16" fill="#8B98A9" text-anchor="middle">资讯</text>
+      <rect x="246" y="14" width="58" height="28" rx="7" fill="#161C26" stroke="#232B36"/>
+      <text x="275" y="33" font-size="16" fill="#8B98A9" text-anchor="middle">论文</text>
+      <rect x="312" y="14" width="76" height="28" rx="7" fill="#161C26" stroke="#232B36"/>
+      <text x="350" y="33" font-size="16" fill="#8B98A9" text-anchor="middle">AI 前沿</text>
+    </g>
+
+    <!-- KPI 卡片 -->
+    <g id="mock-kpi">
+      <rect x="14" y="54" width="152" height="66" rx="10" fill="#161C26" stroke="#232B36"/>
+      <text x="26" y="86" font-size="26" font-weight="700" fill="#E6EDF3">6,231 <tspan font-size="13" font-weight="600" fill="#3FB950">+2,975</tspan></text>
+      <text x="26" y="108" font-size="14" fill="#8B98A9">漏洞总数</text>
+
+      <rect x="174" y="54" width="152" height="66" rx="10" fill="#161C26" stroke="#232B36"/>
+      <text x="186" y="86" font-size="26" font-weight="700" fill="#F85149">189</text>
+      <text x="186" y="108" font-size="14" fill="#8B98A9">在野利用 KEV</text>
+
+      <rect x="334" y="54" width="148" height="66" rx="10" fill="#161C26" stroke="#232B36"/>
+      <text x="346" y="86" font-size="26" font-weight="700" fill="#E6EDF3">165</text>
+      <text x="346" y="108" font-size="14" fill="#8B98A9">关键 PoC / EXP</text>
+    </g>
+
+    <!-- 次级指标 -->
+    <g id="mock-chips">
+      <rect x="14" y="132" width="136" height="26" rx="13" fill="#161C26" stroke="#232B36"/>
+      <circle cx="30" cy="145" r="3" fill="#F85149"/>
+      <text x="40" y="150" font-size="14" fill="#AEB9C6">勒索 / APT 353</text>
+      <rect x="158" y="132" width="120" height="26" rx="13" fill="#161C26" stroke="#232B36"/>
+      <circle cx="174" cy="145" r="3" fill="#F85149"/>
+      <text x="184" y="150" font-size="14" fill="#AEB9C6">暗网泄露 149</text>
+    </g>
+
+    <!-- 趋势线 -->
+    <g id="mock-trend">
+      <text x="482" y="188" font-size="14" fill="#8B98A9" text-anchor="end">近 30 日趋势</text>
+      <path d="M 14 246 L 14 232 C 60 226, 92 238, 130 230 C 170 221, 200 206, 240 210 C 280 214, 306 196, 344 192 C 382 188, 408 174, 446 168 C 462 165, 474 162, 482 160 L 482 246 Z" fill="url(#sk-fade)"/>
+      <path d="M 14 232 C 60 226, 92 238, 130 230 C 170 221, 200 206, 240 210 C 280 214, 306 196, 344 192 C 382 188, 408 174, 446 168 C 462 165, 474 162, 482 160"
+            fill="none" stroke="#58A6FF" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="482" cy="160" r="3.5" fill="#58A6FF"/>
+    </g>
+
+    <!-- 真实路由状态 -->
+    <text x="16" y="252" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+          font-size="14" fill="#7D8590">● <tspan fill="#3FB950">/seckanban/api/status — 200 OK</tspan></text>
+  </g>
+</svg>

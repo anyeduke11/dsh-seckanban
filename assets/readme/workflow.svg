@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="300" viewBox="0 0 1200 300"
+     role="img" aria-labelledby="sk-flow-title sk-flow-desc">
+  <title id="sk-flow-title">SecKanban 工作机制</title>
+  <desc id="sk-flow-desc">五步机制：数据接入 → 看板草稿（人工启用）→ 每日自动刷新 → 确定性后处理 → 看板消费。插件对业务数据只读，写入只发生在刷新会话。</desc>
+
+  <rect width="1200" height="300" rx="24" fill="#0A0E14"/>
+
+  <g id="flow-nodes" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <!-- 01 数据接入 -->
+    <g id="node-01" transform="translate(56 76)">
+      <rect width="196" height="124" rx="12" fill="#11161F" stroke="#232B36"/>
+      <text x="16" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="#58A6FF">01</text>
+      <text x="16" y="64" font-size="21" font-weight="700" fill="#E6EDF3">数据接入</text>
+      <text x="16" y="92" font-size="14" fill="#8B98A9">内置 5 源</text>
+      <text x="16" y="114" font-size="14" fill="#8B98A9">导入 Skill（zip / 目录）</text>
+    </g>
+    <!-- 02 看板草稿 -->
+    <g id="node-02" transform="translate(279 76)">
+      <rect width="196" height="124" rx="12" fill="#11161F" stroke="#232B36"/>
+      <text x="16" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="#58A6FF">02</text>
+      <text x="16" y="64" font-size="21" font-weight="700" fill="#E6EDF3">看板草稿</text>
+      <text x="16" y="92" font-size="14" fill="#8B98A9">manifest ＋ 刷新手册</text>
+      <text x="16" y="114" font-size="14" fill="#8B98A9">人工确认 · 启用该源</text>
+    </g>
+    <!-- 03 每日自动刷新（核心环） -->
+    <g id="node-03" transform="translate(502 76)">
+      <rect width="196" height="124" rx="12" fill="#11161F" stroke="#58A6FF" stroke-opacity="0.55"/>
+      <text x="16" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="#58A6FF">03</text>
+      <text x="16" y="64" font-size="21" font-weight="700" fill="#E6EDF3">每日自动刷新</text>
+      <text x="16" y="92" font-size="14" fill="#8B98A9">后台 agent 会话</text>
+      <text x="16" y="114" font-size="14" fill="#8B98A9">按刷新手册采集</text>
+    </g>
+    <!-- 04 确定性后处理 -->
+    <g id="node-04" transform="translate(725 76)">
+      <rect width="196" height="124" rx="12" fill="#11161F" stroke="#232B36"/>
+      <text x="16" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="#58A6FF">04</text>
+      <text x="16" y="64" font-size="21" font-weight="700" fill="#E6EDF3">确定性后处理</text>
+      <text x="16" y="92" font-size="14" fill="#8B98A9">去重 · 评分 · 瘦身</text>
+      <text x="16" y="114" font-size="14" fill="#8B98A9">脚本可复算</text>
+    </g>
+    <!-- 05 看板消费 -->
+    <g id="node-05" transform="translate(948 76)">
+      <rect width="196" height="124" rx="12" fill="#11161F" stroke="#232B36"/>
+      <text x="16" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="#58A6FF">05</text>
+      <text x="16" y="64" font-size="21" font-weight="700" fill="#E6EDF3">看板消费</text>
+      <text x="16" y="92" font-size="14" fill="#8B98A9">KPI · 趋势 · 明细</text>
+      <text x="16" y="114" font-size="14" fill="#8B98A9">导出CSV</text>
+    </g>
+  </g>
+
+  <!-- 连接箭头 -->
+  <g id="flow-arrows" stroke="#3A4454" stroke-width="2" fill="#3A4454">
+    <line x1="256" y1="138" x2="269" y2="138"/>
+    <polygon points="269,133 277,138 269,143" stroke="none"/>
+    <line x1="479" y1="138" x2="492" y2="138"/>
+    <polygon points="492,133 500,138 492,143" stroke="none"/>
+    <line x1="702" y1="138" x2="715" y2="138"/>
+    <polygon points="715,133 723,138 715,143" stroke="none"/>
+    <line x1="925" y1="138" x2="938" y2="138"/>
+    <polygon points="938,133 946,138 938,143" stroke="none"/>
+  </g>
+
+  <!-- 底注 -->
+  <text x="56" y="252" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif"
+        font-size="17" fill="#8B98A9">插件对业务数据文件只读，写入只发生在刷新会话；数据与凭据都在本机环境。</text>
+</svg>
