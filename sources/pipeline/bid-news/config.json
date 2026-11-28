@@ -1,0 +1,53 @@
+{
+  "_comment": "bid-news-collection Skill 配置文件 — 更换环境或用户只需修改此文件，各脚本自动读取。output_dir / automation 路径为本机实际路径；IMA folder_id 为个人笔记本 ID，替换为你的 IMA 笔记本 folder_id",
+  "skill_version": "v1.9.0",
+  "output_dir": "/Users/duke/Documents/opc-drive/工作跟踪/标讯跟踪/",
+  "ima": {
+    "folder_id": "folder501cdca62d6a2952",
+    "env_client_id": "IMA_OPENAPI_CLIENTID",
+    "env_api_key": "IMA_OPENAPI_APIKEY",
+    "max_content_len": 45000,
+    "size_guard_chars": 32000,
+    "_size_guard_chars_note": "v1.9.0：IMA 只同步「精简简报」（目标 15-25K 字符），门禁下调至 32000。若误传全量活跃池报告（60-70K）将被拦截。"
+  },
+  "report_display": {
+    "_comment": "报告展示口径。closed_pending_window_days：全量报告中「已截止待结果」超窗口天数未出结果的项折叠为计数行（数据不删除）；brief_* 为 IMA 精简简报参数。",
+    "closed_pending_window_days": 45,
+    "brief_urgent_days": 7,
+    "brief_ongoing_top": 20,
+    "brief_report_name": "金融行业网络安全标讯简报_{date}.md",
+    "report_name": "金融行业网络安全标讯收集报告_{date}.md"
+  },
+  "archive": {
+    "_comment": "v1.8.0 归档策略：出结果公示即结束；结束月份 < 当前月份 → 跨月自动归档；归档标讯不再进入 MD/IMA。v1.9.0 开启 TTL 兜底。",
+    "dir": "archive",
+    "latest_json": "bids_latest.json",
+    "closed_pending_ttl_days": 60,
+    "_closed_pending_ttl_days_note": "v1.9.0 由 0 改为 60：已截止超 60 天仍无结果 → 兜底归档为 stale。根因是 407 条活跃池中 394 条无 end_month（无结果公示）→ 永不归档，导致月内只增不减（10-12 398→10-13 407）。设 60 可归档 55 条、活跃池 407→352。",
+    "xlsx_mode": "by_month",
+    "_xlsx_mode_note": "by_month=单文件 + 按月 sheet（推荐）；daily=旧逻辑每日全量快照（已废弃）"
+  },
+  "merge": {
+    "_comment": "v1.9.0：每日增量合并统一走 scripts/merge_daily.py，禁止再自建 merge_YYYYMMDD.py 或产出 bids_YYYYMMDD.json。",
+    "script": "merge_daily.py",
+    "output": "bids_latest.json",
+    "forbid_daily_snapshots": true
+  },
+  "health": {
+    "_comment": "v1.9.1 质量门禁（health_check.py）：把「抓取质量 / 输出质量」固化为可执行自检。退出码 0=健康 / 1=有 P1 告警 / 2=有 P0 严重问题（--strict 时 P1 也返回 2）。",
+    "verify_rate_min": 0.85,
+    "amount_missing_warn": 0.9,
+    "bidder_missing_warn": 0.05,
+    "url_missing_warn": 0.05,
+    "stale_days": 60,
+    "min_daily_new": 1
+  },
+  "automation": {
+    "memory_path": "/Users/duke/Documents/opc-drive/工作跟踪/.workbuddy/automations/automation-1785403877308/memory.md",
+    "memory_dir": "/Users/duke/Documents/opc-drive/工作跟踪/.workbuddy/memory"
+  },
+  "defaults": {
+    "collection_days": 5,
+    "verify_target": 0.85
+  }
+}

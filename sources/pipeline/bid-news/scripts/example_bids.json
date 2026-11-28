@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "date": "20260525",
+    "collection_period": "2026-05-20 ~ 2026-05-25",
+    "total_count": 25,
+    "generated_by": "bid-news-collection skill v1.0"
+  },
+  "bids": [
+    {
+      "type_tag": "✅结果",
+      "project": "深交所虚拟磁带库维保服务采购",
+      "summary": "虚拟磁带库维保服务，飞创信息科技98.07万（含税）中标，5/25公示",
+      "service_type": "设备维保",
+      "bidder": "深圳证券交易所",
+      "org_type": "证券",
+      "pub_date": "2026-04-30",
+      "deadline": "2026-05-25(公示)",
+      "amount": 98.07,
+      "procurement": "公开招标",
+      "status": "中标公示中",
+      "winner": "飞创信息科技",
+      "url": "https://ebs.szse.cn/cmschengjiaogg/58bff2df194a4f598575e320e44961d1.html",
+      "verified": "✅已核实",
+      "notes": "公示期至5/28。深交所5月安全采购累计4项505.87万"
+    },
+    {
+      "type_tag": "✅结果",
+      "project": "泸州银行2026年网络安全防护服务",
+      "summary": "网络安全防护服务外包，安恒信息46.1万排名第一，奇安信46.5万第二",
+      "service_type": "安全防护",
+      "bidder": "泸州银行",
+      "org_type": "城商行",
+      "pub_date": "2026-05-06",
+      "deadline": "2026-05-15(公示)",
+      "amount": 46.10,
+      "procurement": "竞争性磋商",
+      "status": "候选人公示中",
+      "winner": "安恒信息(第1)/奇安信(第2)",
+      "url": "https://www.lzccb.cn/col16/14476",
+      "verified": "✅已核实",
+      "notes": "本期新发现。安恒信息低价+高分领先"
+    },
+    {
+      "type_tag": "✅结果",
+      "project": "泸州银行2026年互联网安全监测服务",
+      "summary": "互联网安全监测服务，71.8万排名第一，奇安信71.5万第二",
+      "service_type": "安全监测",
+      "bidder": "泸州银行",
+      "org_type": "城商行",
+      "pub_date": "2026-05-09",
+      "deadline": "2026-05-18(公示)",
+      "amount": 71.80,
+      "procurement": "竞争性磋商",
+      "status": "候选人公示中",
+      "winner": "待核实(第1)/奇安信(第2)",
+      "url": "https://sc.qianlima.com/zbcontent-597972762.html",
+      "verified": "✅已核实",
+      "notes": "本期新发现。泸州银行5月安全采购累计117.9万"
+    },
+    {
+      "type_tag": "✅结果",
+      "project": "湖南银行智能安全运营中心-态势感知平台优化（单一来源）",
+      "summary": "态势感知平台优化：安全一体设备+攻击降噪+智能威胁研判+处置响应+用户行为分析",
+      "service_type": "安全平台(态势感知)",
+      "bidder": "湖南银行",
+      "org_type": "城商行",
+      "pub_date": "2026-05-18",
+      "deadline": "2026-05-22(公示期满)",
+      "amount": null,
+      "procurement": "单一来源",
+      "status": "已公示期满",
+      "winner": "绿盟科技",
+      "url": "https://www.hunan-bank.com/96599/2026-05/18/article_2026051815111938195.shtml",
+      "verified": "✅已核实",
+      "notes": "本期新发现。智能安全运营中心4分项已有3项曝光"
+    }
+  ]
+}

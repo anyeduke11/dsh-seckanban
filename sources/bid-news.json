@@ -1,0 +1,345 @@
+{
+  "id": "bid-news",
+  "enabled": true,
+  "order": 10,
+  "label": {
+    "zh": "标讯情报",
+    "en": "Bid News"
+  },
+  "description": {
+    "zh": "金融行业网络安全标讯（招标/中标/候选人公示），来自 bid-news-collection skill 每日采集。",
+    "en": "Finance-sector cybersecurity procurement news, collected daily by the bid-news-collection skill."
+  },
+  "skill": {
+    "name": "bid-news-collection",
+    "version": "1.9.1"
+  },
+  "renderer": "builtin:generic",
+  "data": {
+    "file": "/Users/duke/Documents/opc-drive/工作跟踪/标讯跟踪/bids_latest.json",
+    "arrayPointer": "bids",
+    "updatedField": "meta.updated",
+    "rawMeta": "meta"
+  },
+  "refresh": {
+    "workdir": "/Users/duke/Documents/opc-drive/工作跟踪/标讯跟踪",
+    "manual": true,
+    "promptFile": "sources/prompts/bid-news.md",
+    "auto": {
+      "enabled": true,
+      "time": "10:00",
+      "timeZone": "Asia/Shanghai"
+    }
+  },
+  "views": [
+    {
+      "type": "kpi",
+      "id": "kpi-overview",
+      "title": {
+        "zh": "总览",
+        "en": "Overview"
+      },
+      "cards": [
+        {
+          "label": {
+            "zh": "活跃在招",
+            "en": "Active"
+          },
+          "agg": "countWhere",
+          "field": "lifecycle",
+          "in": [
+            "active"
+          ]
+        },
+        {
+          "label": {
+            "zh": "已截止待结果",
+            "en": "Pending results"
+          },
+          "agg": "countWhere",
+          "field": "lifecycle",
+          "in": [
+            "closed_pending"
+          ]
+        },
+        {
+          "label": {
+            "zh": "已出结果",
+            "en": "Ended"
+          },
+          "agg": "countWhere",
+          "field": "lifecycle",
+          "in": [
+            "ended"
+          ]
+        },
+        {
+          "label": {
+            "zh": "3日内截止",
+            "en": "Due in 3 days"
+          },
+          "agg": "countSoon",
+          "field": "deadline",
+          "days": 3,
+          "where": {
+            "field": "lifecycle",
+            "in": [
+              "active"
+            ]
+          },
+          "highlight": "warn"
+        },
+        {
+          "label": {
+            "zh": "已核实",
+            "en": "Verified"
+          },
+          "agg": "countStarts",
+          "field": "verified",
+          "prefix": "✅"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "table-pool",
+      "title": {
+        "zh": "标讯池",
+        "en": "Bid pool"
+      },
+      "searchFields": [
+        "project",
+        "bidder",
+        "winner",
+        "summary",
+        "region"
+      ],
+      "defaultSort": {
+        "field": "pub_date",
+        "dir": "desc"
+      },
+      "tieField": "pub_date",
+      "pageSize": 30,
+      "columns": [
+        {
+          "field": "project",
+          "label": {
+            "zh": "项目名称",
+            "en": "Project"
+          },
+          "type": "text",
+          "width": "26%"
+        },
+        {
+          "field": "url",
+          "label": {
+            "zh": "原文",
+            "en": "Link"
+          },
+          "type": "url",
+          "width": "4%"
+        },
+        {
+          "field": "verified",
+          "label": {
+            "zh": "核实",
+            "en": "Verified"
+          },
+          "type": "verify",
+          "width": "5%"
+        },
+        {
+          "field": "bidder",
+          "label": {
+            "zh": "招标方",
+            "en": "Buyer"
+          },
+          "type": "text",
+          "width": "14%"
+        },
+        {
+          "field": "org_type",
+          "label": {
+            "zh": "机构类型",
+            "en": "Org type"
+          },
+          "type": "badge"
+        },
+        {
+          "field": "region",
+          "label": {
+            "zh": "地区",
+            "en": "Region"
+          },
+          "type": "badge",
+          "width": "7%"
+        },
+        {
+          "field": "service_type",
+          "label": {
+            "zh": "服务类型",
+            "en": "Service"
+          },
+          "type": "badge"
+        },
+        {
+          "field": "status",
+          "label": {
+            "zh": "状态",
+            "en": "Status"
+          },
+          "type": "status"
+        },
+        {
+          "field": "lifecycle",
+          "label": {
+            "zh": "生命周期",
+            "en": "Lifecycle"
+          },
+          "type": "lifecycle"
+        },
+        {
+          "field": "amount",
+          "label": {
+            "zh": "金额",
+            "en": "Amount"
+          },
+          "type": "money",
+          "align": "right",
+          "optional": true
+        },
+        {
+          "field": "pub_date",
+          "label": {
+            "zh": "公告日",
+            "en": "Published"
+          },
+          "type": "date"
+        },
+        {
+          "field": "deadline",
+          "label": {
+            "zh": "截止/公示",
+            "en": "Deadline"
+          },
+          "type": "date"
+        },
+        {
+          "field": "winner",
+          "label": {
+            "zh": "中标方",
+            "en": "Winner"
+          },
+          "type": "text",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "type": "bar",
+      "id": "bar-org",
+      "title": {
+        "zh": "机构类型分布",
+        "en": "By org type"
+      },
+      "field": "org_type",
+      "top": 10,
+      "row": "dist"
+    },
+    {
+      "type": "bar",
+      "id": "bar-service",
+      "title": {
+        "zh": "服务类型分布",
+        "en": "By service type"
+      },
+      "field": "service_type",
+      "top": 12,
+      "row": "dist"
+    },
+    {
+      "type": "bar",
+      "id": "bar-region",
+      "title": {
+        "zh": "地区分布（按招标方属地）",
+        "en": "By region"
+      },
+      "field": "region",
+      "top": 14,
+      "row": "dist"
+    },
+    {
+      "type": "bar",
+      "id": "bar-buyer",
+      "title": {
+        "zh": "采购方 Top10",
+        "en": "Top buyers"
+      },
+      "field": "bidder",
+      "top": 10,
+      "row": "dist"
+    },
+    {
+      "type": "histogram",
+      "id": "hist-amount",
+      "title": {
+        "zh": "金额分层(万元口径；个别疑似元值待上游规约)",
+        "en": "Amount bands (10K CNY; a few raw-CNY values pending upstream normalization)"
+      },
+      "field": "amount",
+      "bins": [
+        {
+          "label": "<50",
+          "min": null,
+          "max": 50
+        },
+        {
+          "label": "50-100",
+          "min": 50,
+          "max": 100
+        },
+        {
+          "label": "100-500",
+          "min": 100,
+          "max": 500
+        },
+        {
+          "label": "500-1000",
+          "min": 500,
+          "max": 1000
+        },
+        {
+          "label": "1000+",
+          "min": 1000,
+          "max": null
+        }
+      ]
+    },
+    {
+      "type": "trend",
+      "id": "trend-publish",
+      "title": {
+        "zh": "发布趋势(120天)",
+        "en": "Publish trend (120d)"
+      },
+      "dateField": "pub_date",
+      "days": 120,
+      "row": "trend"
+    },
+    {
+      "type": "trend",
+      "id": "trend-new",
+      "title": {
+        "zh": "每日新增采集",
+        "en": "Daily new captures"
+      },
+      "dateField": "_run_date",
+      "days": 45,
+      "filter": {
+        "field": "_new_run",
+        "equals": true
+      },
+      "row": "trend"
+    }
+  ]
+}

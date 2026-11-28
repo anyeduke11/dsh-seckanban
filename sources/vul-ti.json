@@ -1,0 +1,129 @@
+{
+  "id": "vul-ti",
+  "enabled": true,
+  "order": 5,
+  "label": {
+    "zh": "漏洞情报",
+    "en": "Vuln Intel"
+  },
+  "description": {
+    "zh": "漏洞威胁情报 9 页签看板（vul-ti skill）：漏洞/勒索·APT/泄露/KEV/恶意IP/钓鱼/哈希/公众号/来源。",
+    "en": "Nine-tab vulnerability intel board (vul-ti skill)."
+  },
+  "skill": {
+    "name": "vul-ti",
+    "version": "1.2.0"
+  },
+  "renderer": "builtin:vul-ti",
+  "data": {
+    "file": "/Users/duke/Documents/vul-ti-work/漏洞情报/data.json",
+    "arrayPointer": "DATA.vulns",
+    "objectPointer": "DATA",
+    "snapshotsPointer": "SNAPSHOTS",
+    "updatedField": "DATA.updateTime"
+  },
+  "refresh": {
+    "workdir": "/Users/duke/Documents/vul-ti-work/漏洞情报",
+    "manual": true,
+    "promptFile": "sources/prompts/vul-ti.md",
+    "auto": {
+      "enabled": true,
+      "time": "10:00",
+      "timeZone": "Asia/Shanghai"
+    }
+  },
+  "views": [
+    {
+      "type": "table",
+      "id": "table-vulns",
+      "title": {
+        "zh": "漏洞明细（通用视图）",
+        "en": "Vulns (generic view)"
+      },
+      "columns": [
+        {
+          "field": "id",
+          "label": {
+            "zh": "CVE",
+            "en": "CVE"
+          },
+          "type": "text",
+          "width": "13%"
+        },
+        {
+          "field": "name",
+          "label": {
+            "zh": "名称",
+            "en": "Name"
+          },
+          "type": "text",
+          "width": "34%"
+        },
+        {
+          "field": "sev",
+          "label": {
+            "zh": "级别",
+            "en": "Severity"
+          },
+          "type": "sev",
+          "width": "8%"
+        },
+        {
+          "field": "cvss",
+          "label": {
+            "zh": "CVSS",
+            "en": "CVSS"
+          },
+          "type": "money",
+          "width": "7%"
+        },
+        {
+          "field": "prod",
+          "label": {
+            "zh": "产品",
+            "en": "Product"
+          },
+          "type": "text",
+          "width": "18%"
+        },
+        {
+          "field": "published",
+          "label": {
+            "zh": "发布日期",
+            "en": "Published"
+          },
+          "type": "date",
+          "width": "11%"
+        },
+        {
+          "field": "kev",
+          "label": {
+            "zh": "KEV",
+            "en": "KEV"
+          },
+          "type": "kev",
+          "width": "6%"
+        },
+        {
+          "field": "exploits",
+          "label": {
+            "zh": "PoC/EXP",
+            "en": "PoC/EXP"
+          },
+          "type": "exploits",
+          "width": "7%"
+        }
+      ],
+      "searchFields": [
+        "id",
+        "name",
+        "prod"
+      ],
+      "defaultSort": {
+        "field": "published",
+        "dir": "desc"
+      },
+      "pageSize": 25
+    }
+  ]
+}

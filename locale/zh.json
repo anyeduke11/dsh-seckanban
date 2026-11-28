@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "SecKanban 安全情报看板",
+    "description": "左侧栏单入口的可生长安全情报看板：每导入一个 skill 即成为一个源 Tab，支持每日自动刷新与手动刷新。",
+    "detail": "docs/DETAIL.md"
+  }
+}

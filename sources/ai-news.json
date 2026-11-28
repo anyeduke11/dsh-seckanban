@@ -1,0 +1,222 @@
+{
+  "id": "ai-news",
+  "enabled": true,
+  "order": 30,
+  "label": {
+    "zh": "AI前沿",
+    "en": "AI Frontier"
+  },
+  "renderer": "builtin:generic",
+  "data": {
+    "file": "/Users/duke/Documents/vul-ti/.seckanban/data/ai_news.json",
+    "arrayPointer": "items",
+    "updatedField": "meta.updated",
+    "rawMeta": "meta"
+  },
+  "refresh": {
+    "workdir": "/Users/duke/Documents/vul-ti/.seckanban/data",
+    "manual": true,
+    "promptFile": "sources/prompts/ai-news.md",
+    "auto": {
+      "enabled": true,
+      "everyHours": 2,
+      "timeZone": "Asia/Shanghai"
+    }
+  },
+  "views": [
+    {
+      "type": "kpi",
+      "id": "kpi-overview",
+      "title": {
+        "zh": "AI 前沿总览",
+        "en": "AI Frontier"
+      },
+      "row": "head",
+      "cards": [
+        {
+          "label": {
+            "zh": "窗口内资讯",
+            "en": "Items (14d)"
+          },
+          "agg": "count",
+          "highlight": "brand"
+        },
+        {
+          "label": {
+            "zh": "今日新增",
+            "en": "Today"
+          },
+          "agg": "countToday",
+          "field": "date",
+          "in": [
+            "__TODAY__"
+          ]
+        },
+        {
+          "label": {
+            "zh": "模型发布",
+            "en": "Models"
+          },
+          "agg": "countWhere",
+          "field": "category",
+          "in": [
+            "模型发布"
+          ]
+        },
+        {
+          "label": {
+            "zh": "产品应用",
+            "en": "Products"
+          },
+          "agg": "countWhere",
+          "field": "category",
+          "in": [
+            "产品应用"
+          ]
+        },
+        {
+          "label": {
+            "zh": "研究论文",
+            "en": "Research"
+          },
+          "agg": "countWhere",
+          "field": "category",
+          "in": [
+            "研究论文"
+          ]
+        },
+        {
+          "label": {
+            "zh": "高热",
+            "en": "Hot"
+          },
+          "agg": "countWhere",
+          "field": "heat",
+          "in": [
+            "4",
+            "5"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "table-ai",
+      "title": {
+        "zh": "AI 资讯流",
+        "en": "AI feed"
+      },
+      "searchFields": [
+        "title",
+        "snippet",
+        "source",
+        "category"
+      ],
+      "defaultSort": {
+        "field": "date",
+        "dir": "desc"
+      },
+      "tieField": "title",
+      "pageSize": 30,
+      "columns": [
+        {
+          "field": "title",
+          "label": {
+            "zh": "标题",
+            "en": "Title"
+          },
+          "type": "text",
+          "width": "38%"
+        },
+        {
+          "field": "category",
+          "label": {
+            "zh": "分类",
+            "en": "Category"
+          },
+          "type": "badge",
+          "width": "9%"
+        },
+        {
+          "field": "heat",
+          "label": {
+            "zh": "热度",
+            "en": "Heat"
+          },
+          "type": "heat",
+          "width": "7%"
+        },
+        {
+          "field": "source",
+          "label": {
+            "zh": "来源",
+            "en": "Source"
+          },
+          "type": "text",
+          "width": "11%"
+        },
+        {
+          "field": "date",
+          "label": {
+            "zh": "日期",
+            "en": "Date"
+          },
+          "type": "date",
+          "width": "8%"
+        },
+        {
+          "field": "snippet",
+          "label": {
+            "zh": "摘要",
+            "en": "Summary"
+          },
+          "type": "text",
+          "width": "23%",
+          "optional": true
+        },
+        {
+          "field": "url",
+          "label": {
+            "zh": "原文",
+            "en": "Link"
+          },
+          "type": "url",
+          "width": "4%"
+        }
+      ]
+    },
+    {
+      "type": "bar",
+      "id": "bar-category",
+      "title": {
+        "zh": "分类分布",
+        "en": "By category"
+      },
+      "field": "category",
+      "top": 8,
+      "row": "dist"
+    },
+    {
+      "type": "bar",
+      "id": "bar-source",
+      "title": {
+        "zh": "来源分布",
+        "en": "By source"
+      },
+      "field": "source",
+      "top": 6,
+      "row": "dist"
+    },
+    {
+      "type": "trend",
+      "id": "trend-daily",
+      "title": {
+        "zh": "每日资讯量（14天）",
+        "en": "Daily volume (14d)"
+      },
+      "dateField": "date",
+      "days": 14,
+      "row": "dist"
+    }
+  ]
+}

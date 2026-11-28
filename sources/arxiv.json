@@ -1,0 +1,192 @@
+{
+  "id": "arxiv",
+  "enabled": true,
+  "order": 25,
+  "label": {
+    "zh": "论文研究",
+    "en": "Papers"
+  },
+  "renderer": "builtin:generic",
+  "data": {
+    "file": "/Users/duke/Documents/vul-ti/.seckanban/data/arxiv.json",
+    "arrayPointer": "items",
+    "updatedField": "meta.updated",
+    "rawMeta": "meta"
+  },
+  "refresh": {
+    "workdir": "/Users/duke/Documents/vul-ti/.seckanban/data",
+    "manual": true,
+    "promptFile": "sources/prompts/arxiv.md",
+    "auto": {
+      "enabled": true,
+      "time": "10:20",
+      "timeZone": "Asia/Shanghai"
+    }
+  },
+  "views": [
+    {
+      "type": "kpi",
+      "id": "kpi-overview",
+      "title": {
+        "zh": "研究总览",
+        "en": "Overview"
+      },
+      "cards": [
+        {
+          "label": {
+            "zh": "窗口内论文",
+            "en": "Papers (180d)"
+          },
+          "agg": "count",
+          "highlight": "brand"
+        },
+        {
+          "label": {
+            "zh": "AI安全",
+            "en": "AI security"
+          },
+          "agg": "countContains",
+          "field": "topics",
+          "contains": "AI安全"
+        },
+        {
+          "label": {
+            "zh": "渗透/攻防",
+            "en": "Pentest/attack"
+          },
+          "agg": "countContains",
+          "field": "topics",
+          "contains": "渗透测试"
+        },
+        {
+          "label": {
+            "zh": "应急响应",
+            "en": "Incident response"
+          },
+          "agg": "countContains",
+          "field": "topics",
+          "contains": "应急响应"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "table-papers",
+      "title": {
+        "zh": "论文列表",
+        "en": "Papers"
+      },
+      "searchFields": [
+        "title",
+        "abstract",
+        "authors",
+        "topics",
+        "primary_cat_zh"
+      ],
+      "defaultSort": {
+        "field": "date",
+        "dir": "desc"
+      },
+      "tieField": "id",
+      "pageSize": 30,
+      "columns": [
+        {
+          "field": "title",
+          "label": {
+            "zh": "标题",
+            "en": "Title"
+          },
+          "type": "text",
+          "width": "40%"
+        },
+        {
+          "field": "topics",
+          "label": {
+            "zh": "主题",
+            "en": "Topics"
+          },
+          "type": "tags",
+          "width": "14%"
+        },
+        {
+          "field": "authors",
+          "label": {
+            "zh": "作者",
+            "en": "Authors"
+          },
+          "type": "text",
+          "width": "16%",
+          "optional": true
+        },
+        {
+          "field": "date",
+          "label": {
+            "zh": "提交",
+            "en": "Submitted"
+          },
+          "type": "date",
+          "width": "8%"
+        },
+        {
+          "field": "primary_cat_zh",
+          "label": {
+            "zh": "领域",
+            "en": "Field"
+          },
+          "type": "badge",
+          "width": "9%"
+        },
+        {
+          "field": "link",
+          "label": {
+            "zh": "abs",
+            "en": "abs"
+          },
+          "type": "url",
+          "width": "4%"
+        },
+        {
+          "field": "pdf",
+          "label": {
+            "zh": "PDF",
+            "en": "PDF"
+          },
+          "type": "url",
+          "width": "4%"
+        }
+      ]
+    },
+    {
+      "type": "bar",
+      "id": "bar-topic",
+      "title": {
+        "zh": "主题分布",
+        "en": "By topic"
+      },
+      "field": "topics",
+      "top": 9,
+      "row": "dist"
+    },
+    {
+      "type": "bar",
+      "id": "bar-cat",
+      "title": {
+        "zh": "领域分布",
+        "en": "By field (zh)"
+      },
+      "field": "primary_cat_zh",
+      "top": 8,
+      "row": "dist"
+    },
+    {
+      "type": "trend",
+      "id": "trend-submitted",
+      "title": {
+        "zh": "提交趋势（90天）",
+        "en": "Submitted trend (90d)"
+      },
+      "dateField": "date",
+      "days": 90
+    }
+  ]
+}

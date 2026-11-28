@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "SecKanban",
+    "description": "Single sidebar entry for growable security-intelligence kanbans; each imported skill becomes a source tab with auto/manual refresh.",
+    "detail": "docs/DETAIL.md"
+  }
+}

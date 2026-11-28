@@ -1,0 +1,40 @@
+{
+  "_comment": "AI前沿 数据源清单。enabled:false 的源不会被脚本抓取，由 agent 在刷新时用 web_fetch 兜底（见 sources/prompts/ai-news.md）。改完下一轮刷新即生效。",
+  "feeds": [
+    {
+      "name": "AI HOT（精选）",
+      "kind": "json",
+      "adapter": "aihot",
+      "url": "https://aihot.news/api/v1/items?mode=selected&window=24h&limit=50",
+      "user_agent": "aihot-api/2.0.0 aihot-actor/3424d5dd-c615-45d5-9c5a-ccf0841289c5",
+      "pages": 3,
+      "enabled": true,
+      "note": "官方精选 API，游标翻页；窗口 24h"
+    },
+    {
+      "name": "AI HOT（全量）",
+      "kind": "json",
+      "adapter": "aihot",
+      "url": "https://aihot.news/api/v1/items?mode=all&window=24h&limit=100",
+      "user_agent": "aihot-api/2.0.0 aihot-actor/3424d5dd-c615-45d5-9c5a-ccf0841289c5",
+      "pages": 4,
+      "enabled": true,
+      "note": "全量模式，游标翻页"
+    },
+    {
+      "name": "小互 AI 解读",
+      "kind": "rss",
+      "url": "https://best.xiaohu.ai/rss.xml",
+      "enabled": true,
+      "note": "官方 RSS，656 篇全量到当日"
+    },
+    {
+      "name": "AGI Hunter 日报",
+      "kind": "html",
+      "adapter": "agihunt",
+      "url": "https://agihunt.info/daily/latest",
+      "enabled": true,
+      "note": "无 RSS/公开 API，解析每日日报页（约 17 条）"
+    }
+  ]
+}

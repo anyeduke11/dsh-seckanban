@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>漏洞与威胁情报看板</title>
+<style>
+  :root{
+    --bg:#f6f8fb; --surface:#ffffff; --surface-2:#fbfcfe; --ink:#1e2430; --sub:#697386;
+    --line:#e4e9f0; --line-soft:#eef2f7; --accent:#4f46e5; --accent-soft:#eef0ff;
+    --teal:#0d9488; --teal-soft:#e6f7f4; --violet:#7c5cf0; --violet-soft:#f1edff;
+    --crit:#dc2626; --high:#ea580c; --med:#d97706; --info:#2563eb; --low:#64748b;
+    --shadow:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.04);
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background-color:var(--bg);
+    background-image:radial-gradient(circle at 1px 1px,rgba(79,70,229,.055) 1px,transparent 0);
+    background-size:22px 22px;
+    color:var(--ink);font-size:14px;line-height:1.55;
+    display:flex;flex-direction:column;min-height:100vh;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* reading / scroll progress */
+  #progress{position:fixed;left:0;top:0;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--teal));z-index:60;transition:width .1s linear}
+
+  /* Top bar */
+  .topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;
+    padding:12px 22px;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);
+    border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:11px}
+  .brand .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(140deg,var(--accent),#6d5df6);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;box-shadow:0 3px 10px rgba(79,70,229,.25)}
+  .brand .bt{font-size:16px;font-weight:700;letter-spacing:-.2px;line-height:1.2}
+  .brand .sub{font-size:10px;font-weight:600;color:var(--sub);letter-spacing:1.4px;text-transform:uppercase}
+  .meta{display:flex;align-items:center;gap:16px;font-size:12px;color:var(--sub)}
+  .meta .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--teal);margin-right:6px;vertical-align:1px}
+  .snap-wrap{display:flex;align-items:center;gap:7px}
+  select,button.ctl{border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);
+    font-size:12px;padding:5px 9px;outline:none;cursor:pointer;font-family:inherit}
+  select:focus,button.ctl:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+  button.ctl:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* Overview */
+  .overview{padding:18px 22px 2px;flex:0 0 auto}
+  .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:11px;margin-bottom:13px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:13px 15px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+  .kpi.crit::before{background:var(--crit)} .kpi.high::before{background:var(--high)}
+  .kpi.ip::before{background:var(--teal)} .kpi.ph::before{background:var(--violet)}
+  .kpi.ok::before{background:#16a34a} .kpi.exp::before{background:linear-gradient(180deg,var(--accent),var(--violet))}
+  .kpi-n{font-size:24px;font-weight:750;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .kpi-l{font-size:11.5px;color:var(--sub);margin-top:4px}
+  .charts{display:grid;grid-template-columns:300px 1fr 290px;gap:12px;margin-bottom:6px}
+  .chart-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow)}
+  .chart-card h3{margin:0 0 12px;font-size:11px;color:var(--sub);font-weight:700;letter-spacing:1px;text-transform:uppercase}
+  .donut{width:132px;height:132px;border-radius:50%;position:relative;margin:0 auto;display:inline-block;vertical-align:middle}
+  .donut-inner{position:absolute;inset:21px;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .donut-inner b{font-size:23px;font-variant-numeric:tabular-nums} .donut-inner span{font-size:10.5px;color:var(--sub)}
+  .legend{display:inline-block;vertical-align:middle;margin-left:14px}
+  .lg{display:flex;align-items:center;gap:7px;font-size:12px;margin:3px 0}
+  .lg i{width:9px;height:9px;border-radius:2px;display:inline-block} .lg b{margin-left:4px;font-variant-numeric:tabular-nums}
+  .trend-svg{width:100%;height:auto;display:block}
+  .t-axis{stroke:var(--line);stroke-width:1}
+  .t-line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+  .t-x{font-size:10px;fill:var(--sub);text-anchor:middle}
+  .t-legend{display:flex;gap:18px;font-size:11.5px;color:var(--sub);margin-top:6px}
+  .t-legend i{width:12px;height:3px;display:inline-block;vertical-align:middle;margin-right:5px;border-radius:2px}
+  .grid-bg{stroke:var(--line-soft);stroke-width:1}
+
+  /* Tabs */
+  .tabs{position:sticky;top:55px;z-index:15;display:flex;gap:4px;padding:10px 22px;background:rgba(246,248,251,.95);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto}
+  .tabs button{border:1px solid transparent;background:transparent;color:var(--sub);padding:7px 14px;border-radius:7px;
+    font-size:12.5px;cursor:pointer;white-space:nowrap;transition:.15s;font-weight:600}
+  .tabs button:hover{background:#fff;color:var(--accent);border-color:var(--line)}
+  .tabs button.active{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(79,70,229,.22)}
+
+  /* Panel */
+  .panel{flex:1 1 auto;overflow:auto;padding:16px 22px 30px}
+  .panel-title{font-size:14px;font-weight:700;margin:0 0 13px;display:flex;align-items:center;gap:9px;letter-spacing:-.1px}
+  .panel-title::before{content:"";width:3px;height:15px;border-radius:2px;background:var(--accent)}
+  .panel-title .cnt{font-size:11.5px;color:var(--sub);font-weight:500}
+  .filters{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:12px}
+  .filters button{border:1px solid var(--line);background:#fff;color:var(--sub);padding:5px 12px;border-radius:7px;font-size:12px;cursor:pointer}
+  .filters button:hover{border-color:var(--accent);color:var(--accent)}
+  .filters button.active{background:var(--accent-soft);color:var(--accent);border-color:#c9cdfb}
+  .search{border:1px solid var(--line);border-radius:7px;padding:6px 11px;font-size:12.5px;min-width:230px;outline:none;background:#fff;color:var(--ink)}
+  .search:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+  .sort-box{display:flex;align-items:center;gap:6px;margin-left:auto;padding-left:10px;border-left:1px solid var(--line)}
+  .sort-box label{font-size:11.5px;color:var(--sub)}
+  .dirbtn{min-width:62px;text-align:center}
+
+  .grid{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  .grid th{background:var(--surface-2);text-align:left;padding:9px 12px;font-size:11px;color:var(--sub);font-weight:700;
+    border-bottom:1px solid var(--line);position:sticky;top:0;letter-spacing:.3px;white-space:nowrap}
+  .grid th[data-sk]{cursor:pointer;user-select:none}
+  .grid th[data-sk]:hover{color:var(--accent)}
+  .grid th .arr{color:var(--accent);font-size:10px;margin-left:3px}
+  .grid td{padding:9px 12px;border-bottom:1px solid var(--line-soft);font-size:12.5px;vertical-align:top}
+  .grid tr:last-child td{border-bottom:none}
+  .grid tbody tr:hover td{background:#fafbff}
+  .sev-badge{display:inline-block;padding:1px 8px;border-radius:5px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
+  .s-crit{background:var(--crit)} .s-high{background:var(--high)} .s-med{background:var(--med);color:#fff}
+  .s-info{background:var(--info)} .s-low{background:var(--low)} .s-ip{background:var(--teal)}
+  .kev-tag{display:inline-block;padding:1px 6px;border-radius:4px;background:#fdecec;color:var(--crit);font-size:10px;font-weight:700;margin-left:5px}
+  .pill{display:inline-block;padding:1px 7px;border-radius:5px;font-size:10.5px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
+  .pill.cat-vendor{background:var(--accent-soft);color:var(--accent)}
+  .pill.cat-cloud{background:var(--teal-soft);color:var(--teal)}
+  .pill.cat-media{background:#eef2fd;color:#4f5bd5}
+  .pill.cat-agency{background:var(--violet-soft);color:var(--violet)}
+  .mono{font-family:var(--mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+  .list-scroll,.tbl-scroll{max-height:560px;overflow:auto}
+  .wx-item{border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin-bottom:9px;background:#fff}
+  .wx-item .wt{font-weight:650;font-size:13.5px}
+  .wx-item .wm{font-size:11px;color:var(--sub);margin-top:5px}
+  .wx-item .wd{font-size:12px;color:#445064;margin-top:5px;line-height:1.5}
+
+  /* exploit (PoC/EXP) association */
+  .exp-cell{min-width:150px}
+  .exp-summary{font-size:11.5px;font-weight:650;color:var(--sub);cursor:pointer;list-style:none;white-space:nowrap}
+  .exp-summary::-webkit-details-marker{display:none}
+  .exp-summary::before{content:"▸ ";color:var(--accent)}
+  details.exp-list[open] .exp-summary::before{content:"▾ "}
+  .exp-tags{display:inline-flex;flex-wrap:wrap;gap:4px}
+  .exp-badge{display:inline-block;font-size:10px;font-weight:750;padding:1px 6px;border-radius:4px;border:1px solid transparent;white-space:nowrap}
+  .exp-badge.k-poc{background:var(--teal-soft);color:#0b7a70;border-color:#c7ece6}
+  .exp-badge.k-exp{background:#fdf0e8;color:#c2410c;border-color:#f8d9c4}
+  .exp-drop{margin-top:6px;padding:7px 8px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px}
+  .exp-drop a{display:block;font-size:11px;margin:3px 0;word-break:break-all}
+  .exp-drop .src{color:var(--sub);font-size:10px}
+  .none{color:#a3adbd;font-size:11.5px}
+  .empty{color:var(--sub);text-align:center;padding:30px}
+  .src-link{font-size:11.5px;white-space:nowrap}
+
+  /* 受影响产品 TOP10 */
+  .ptop{display:flex;flex-direction:column;gap:7px}
+  .pt-head{display:flex;justify-content:space-between;gap:8px;font-size:11px;line-height:1.3}
+  .pt-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+  .pt-head b{font-variant-numeric:tabular-nums;color:var(--accent)}
+  .pt-track{height:5px;background:var(--line-soft);border-radius:4px;margin-top:3px;overflow:hidden}
+  .pt-fill{height:100%;background:linear-gradient(90deg,var(--accent),#8b7cf8);border-radius:4px}
+  .pt-vendor{font-size:10px;color:var(--sub)}
+
+  /* 情报来源页签 */
+  .datebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);
+    border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .datebar label{font-size:11.5px;color:var(--sub);font-weight:600}
+  .datebar input[type=date]{font-family:inherit;font-size:12px;border:1px solid var(--line);border-radius:7px;
+    padding:5px 8px;color:var(--ink);background:#fff;outline:none}
+  .datebar input[type=date]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+  .stat-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px;margin-bottom:12px}
+  .stat-box{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 12px;box-shadow:var(--shadow)}
+  .stat-box b{display:block;font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+  .stat-box span{font-size:10.5px;color:var(--sub)}
+  .note-input{width:100%;min-width:110px;font-family:inherit;font-size:11px;border:1px solid transparent;
+    border-radius:5px;padding:3px 5px;background:transparent;color:var(--ink)}
+  .note-input:hover{border-color:var(--line);background:#fff}
+  .note-input:focus{border-color:var(--accent);background:#fff;outline:none}
+  .star-btn{border:none;background:transparent;color:#c3cad6;font-size:17px;cursor:pointer;padding:0 4px;line-height:1}
+  .star-btn.on{color:#e0a20b}
+  .sub-tabs{display:flex;gap:4px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+  .sub-tabs button{border:none;background:transparent;color:var(--sub);padding:7px 13px;font-size:12.5px;
+    font-weight:650;cursor:pointer;border-bottom:2px solid transparent}
+  .sub-tabs button.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .pager{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:11px;font-size:11.5px;color:var(--sub)}
+  .pager button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:11.5px;color:var(--ink)}
+  .pager button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .pager button:disabled{opacity:.4;cursor:default}
+  .hint{font-size:10.5px;color:var(--sub);margin-top:8px;line-height:1.5}
+  .basis-tag{font-size:9.5px;color:var(--sub);background:var(--line-soft);border-radius:4px;padding:1px 5px;margin-left:5px;white-space:nowrap}
+  @media print{
+    body{display:block;background:#fff}
+    #progress,.tabs,.topbar .snap-wrap,.sort-box{display:none}
+    .panel{overflow:visible;padding:0}
+    .list-scroll,.tbl-scroll{max-height:none}
+    .grid th{position:static}
+  }
+  @media (max-width:1400px){ .charts{grid-template-columns:280px 1fr} .charts .chart-card:last-child{grid-column:1/-1} }
+  @media (max-width:1100px){ .charts{grid-template-columns:1fr} .charts .chart-card:last-child{grid-column:auto} .kpi-row{grid-template-columns:repeat(3,1fr)} }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="logo">◇</span>
+    <div><div class="bt">漏洞与威胁情报看板</div><div class="sub">Vulnerability &amp; Threat Intelligence</div></div>
+  </div>
+  <div class="meta">
+    <span><span class="dot"></span><span id="updateTime"></span></span>
+    <span class="snap-wrap">历史快照 <select id="snapSelect"></select></span>
+  </div>
+</div>
+
+<div class="overview">
+  <div class="kpi-row" id="kpiRow"></div>
+  <div class="charts">
+    <div class="chart-card"><h3>严重度分布</h3><div id="sevDonut"></div></div>
+    <div class="chart-card"><h3>近 32 日威胁趋势</h3><div id="trendChart"></div></div>
+    <div class="chart-card"><h3>受影响产品 TOP10</h3><div id="productTop"></div></div>
+  </div>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button data-type="vulns" class="active">漏洞情报</button>
+  <button data-type="ransom">勒索·APT</button>
+  <button data-type="leaks">数据泄露</button>
+  <button data-type="kev">CISA KEV</button>
+  <button data-type="ipList">恶意IP</button>
+  <button data-type="phishing">钓鱼社工</button>
+  <button data-type="hashLib">恶意哈希库</button>
+  <button data-type="wechat">公众号情报</button>
+  <button data-type="sources">情报来源</button>
+</nav>
+
+<main class="panel" id="panel"></main>
+
+<script>
+const DATA = __DATA_PLACEHOLDER__;
+const SNAPSHOTS = __SNAPSHOTS_PLACEHOLDER__;
+const LATEST = JSON.parse(JSON.stringify(DATA));
+
+const SEV_COLOR = {'严重':'#dc2626','高危':'#ea580c','中危':'#d97706','信息':'#2563eb','高':'#dc2626','中':'#d97706','低':'#64748b'};
+const CAT_CLASS = {'厂商SRC':'cat-vendor','云厂商SRC':'cat-cloud','安全媒体':'cat-media','情报机构':'cat-agency'};
+const SEV_RANK = {'超危':6,'严重':5,'高危':4,'中危':3,'低危':2,'信息':1};
+
+const LS_NOTES = 'vul_ti_source_notes_v1';
+function loadNotes(){ try{ return JSON.parse(localStorage.getItem(LS_NOTES)||'{}'); }catch(e){ return {}; } }
+function saveNotes(){ try{ localStorage.setItem(LS_NOTES,JSON.stringify(state.notes)); }catch(e){} }
+const state = { type:'vulns', sev:'all', kev:false, onlyExp:false, q:'', ransomTab:'ransom', wxCat:'all',
+  srcView:'sources', dateFrom:'', dateTo:'', srcType:'all', srcQ:'', srcStar:false,
+  selectedSrc:null, srcPage:1, tlPage:1, notes:loadNotes() };
+const sortState = {};
+let ITEM_INDEX = null;
+
+/* 每个页签的排序配置：字段标签 + 取值器。缺省取值器按同名属性读取。 */
+const SORT_CFG = {
+  vulns:{ def:{key:'cvss',dir:'desc'}, fields:[['cvss','CVSS评分'],['ingest','收录时间'],['published','披露时间'],['id','漏洞编号'],['sev','严重度'],['name','漏洞名称']],
+    get:{ cvss:v=>{const n=parseFloat(v.cvss);return isNaN(n)?null:n;}, sev:v=>SEV_RANK[v.sev]||0, ingest:v=>v._i, published:v=>v.published?Date.parse(v.published):null, id:v=>v.id, name:v=>v.name||'' } },
+  ransom:{ def:{key:'ttl',dir:'asc'}, fields:[['ttl','标题'],['tag','分类'],['ingest','收录时间']], get:{ttl:x=>x.ttl||'',tag:x=>x.tag||'',ingest:x=>x._i} },
+  leaks:{ def:{key:'ttl',dir:'asc'}, fields:[['sz','规模'],['ttl','事件'],['ingest','收录时间']], get:{sz:x=>x.sz||'',ttl:x=>x.ttl||'',ingest:x=>x._i} },
+  kev:{ def:{key:'cve',dir:'desc'}, fields:[['cve','CVE'],['sev','等级'],['days','逾期天数'],['ingest','收录时间']], get:{cve:x=>x.cve||'',sev:x=>SEV_RANK[x.sev]||0,days:x=>parseInt(x.days)||0,ingest:x=>x._i} },
+  ipList:{ def:{key:'ip',dir:'asc'}, fields:[['ip','IP'],['sev','风险'],['last','最近'],['ingest','收录时间']], get:{ip:x=>x.ip||'',sev:x=>SEV_RANK[x.sev]||0,last:x=>x.last||'',ingest:x=>x._i} },
+  phishing:{ def:{key:'time',dir:'desc'}, fields:[['time','时间'],['subject','主题'],['status','状态'],['ingest','收录时间']], get:{time:x=>x.time||'',subject:x=>x.subject||'',status:x=>x.status||'',ingest:x=>x._i} },
+  hashLib:{ def:{key:'name',dir:'asc'}, fields:[['name','威胁名称'],['md5','MD5'],['ingest','收录时间']], get:{name:x=>x.name||'',md5:x=>x.md5||'',ingest:x=>x._i} },
+  wechat:{ def:{key:'date',dir:'desc'}, fields:[['date','日期'],['title','标题'],['source','来源'],['ingest','收录时间']], get:{date:x=>x.date||'',title:x=>x.title||'',source:x=>x.source||'',ingest:x=>x._i} },
+  sources:{ def:{key:'count',dir:'desc'}, fields:[['count','关联情报数'],['lastDate','最近日期'],['firstDate','首见日期'],['label','来源名称'],['type','来源类型']],
+    get:{count:x=>x.count||0,lastDate:x=>x.lastDate||null,firstDate:x=>x.firstDate||null,label:x=>x.label||'',type:x=>x.type||''} },
+  timeline:{ def:{key:'d',dir:'desc'}, fields:[['d','情报日期'],['kind','情报类型'],['title','标题/编号'],['src','来源']],
+    get:{d:x=>x.d||null,kind:x=>x.kind||'',title:x=>x.title||'',src:x=>x.src||''} },
+};
+
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c])); }
+function el(id){ return document.getElementById(id); }
+function sevClass(s){ return ({'严重':'s-crit','超危':'s-crit','高危':'s-high','中危':'s-med','信息':'s-info','高':'s-crit','中':'s-med','低':'s-low'}[s])||''; }
+function link(u,txt){ return u?`<a href="${esc(u)}" target="_blank" class="src-link">${esc(txt||'原文')} ↗</a>`:'<span class="none">—</span>'; }
+function idx(rows){ return (rows||[]).map((r,i)=>Object.assign({_i:i},r)); }
+
+/* ---------- 排序 ---------- */
+function resetSort(){
+  Object.keys(SORT_CFG).forEach(k=>{ sortState[k]=Object.assign({},SORT_CFG[k].def); });
+}
+function sortBar(type){
+  const cfg=SORT_CFG[type]; if(!cfg) return '';
+  const s=sortState[type];
+  const opts=cfg.fields.map(([k,l])=>`<option value="${k}" ${s.key===k?'selected':''}>${l}</option>`).join('');
+  return `<div class="sort-box"><label for="sortField">排序</label>
+    <select id="sortField">${opts}</select>
+    <button class="ctl dirbtn" id="sortDirBtn" title="切换升序/降序">${s.dir==='asc'?'↑ 升序':'↓ 降序'}</button></div>`;
+}
+function applySort(rows,type){
+  const cfg=SORT_CFG[type]; if(!cfg) return rows;
+  const s=sortState[type]||cfg.def;
+  const getter=(cfg.get||{})[s.key]||(r=>r[s.key]);
+  const sign=s.dir==='asc'?1:-1;
+  return rows.slice().sort((a,b)=>{
+    let va=getter(a), vb=getter(b);
+    if(va==null&&vb==null) return 0;
+    if(va==null) return 1;   // 空值恒置末位，不随方向翻转
+    if(vb==null) return -1;
+    let c;
+    if(typeof va==='number'&&typeof vb==='number') c=va-vb;
+    else c=String(va).localeCompare(String(vb),'zh-CN',{numeric:true,sensitivity:'base'});
+    return c*sign;
+  });
+}
+function thSort(type,key,label){
+  const s=sortState[type]||{};
+  const arr=s.key===key?`<span class="arr">${s.dir==='asc'?'↑':'↓'}</span>`:'';
+  return `<th data-sk="${key}">${label}${arr}</th>`;
+}
+function wireSort(type){
+  const sel=el('sortField');
+  if(sel) sel.onchange=e=>{ sortState[type].key=e.target.value; renderPanel(); };
+  const btn=el('sortDirBtn');
+  if(btn) btn.onclick=()=>{ sortState[type].dir=sortState[type].dir==='asc'?'desc':'asc'; renderPanel(); };
+  el('panel').querySelectorAll('th[data-sk]').forEach(th=>th.onclick=()=>{
+    const k=th.dataset.sk, s=sortState[type];
+    if(s.key===k) s.dir=s.dir==='asc'?'desc':'asc'; else { s.key=k; s.dir='desc'; }
+    renderPanel();
+  });
+}
+
+/* ---------- Overview ---------- */
+function renderHeader(){ el('updateTime').textContent='更新 '+ (DATA.updateTime||'--'); }
+
+function renderKPIs(){
+  const d=DATA;
+  const kpis=(d.kpis||[]).map(k=>{
+    let n=k.n;
+    if(n==='--'){
+      if(/IP|恶意/.test(k.l)) n=String((d.ipList||[]).length);
+      else if(/钓鱼|社工/.test(k.l)) n=String((d.phishing||[]).length);
+      else if(/KEV|在野/.test(k.l)) n=String((d.vulns||[]).filter(v=>v.kev).length);
+    }
+    return {n,l:k.l,cls:k.cls||''};
+  });
+  const withScripts=(d.exploitStats&&d.exploitStats.withScripts)||(d.vulns||[]).filter(v=>(v.exploits||[]).length).length;
+  kpis.push({n:String(withScripts),l:'关联 PoC/EXP 漏洞',cls:'exp'});
+  el('kpiRow').innerHTML=kpis.map(k=>`<div class="kpi ${k.cls}"><div class="kpi-n">${esc(k.n)}</div><div class="kpi-l">${esc(k.l)}</div></div>`).join('');
+}
+
+function renderSeverity(){
+  const s=DATA.severity||{}, entries=Object.entries(s), total=entries.reduce((a,[,v])=>a+v,0)||1;
+  let acc=0; const stops=[];
+  entries.forEach(([k,v])=>{ const st=acc/total*360; acc+=v; stops.push(`${SEV_COLOR[k]||'#94a3b8'} ${st}deg ${acc/total*360}deg`); });
+  el('sevDonut').innerHTML=`<div class="donut" style="background:conic-gradient(${stops.join(',')})">
+    <div class="donut-inner"><b>${total}</b><span>漏洞</span></div></div>
+    <div class="legend">${entries.map(([k,v])=>`<div class="lg"><i style="background:${SEV_COLOR[k]||'#94a3b8'}"></i>${esc(k)} <b>${v}</b></div>`).join('')}</div>`;
+}
+
+function renderTrend(){
+  const t=DATA.trend||{}, labels=t.labels||[], s1=t.ransom||[], s2=t.phishing||[];
+  const n=Math.min(labels.length,s1.length,s2.length);
+  if(n<2){ el('trendChart').innerHTML='<div class="empty">无趋势数据</div>'; return; }
+  const W=600,H=190,pad=30, maxV=Math.max(...s1.slice(0,n),...s2.slice(0,n),1);
+  const X=i=>pad+i*(W-2*pad)/(n-1), Y=v=>H-pad-v/maxV*(H-2*pad);
+  const line=a=>a.slice(0,n).map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  const step=Math.ceil(n/8);
+  const ticks=labels.slice(0,n).map((lb,i)=>(i%step===0||i===n-1)?`<text x="${X(i).toFixed(1)}" y="${H-9}" class="t-x">${esc(lb)}</text>`:'').join('');
+  const gx=[0,.25,.5,.75,1].map(f=>`<line x1="${pad}" y1="${(pad+f*(H-2*pad)).toFixed(1)}" x2="${W-pad}" y2="${(pad+f*(H-2*pad)).toFixed(1)}" class="grid-bg"/>`).join('');
+  el('trendChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" class="trend-svg">${gx}
+    <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" class="t-axis"/>
+    <path d="${line(s1)}" class="t-line" style="stroke:var(--crit)"/>
+    <path d="${line(s2)}" class="t-line" style="stroke:var(--teal)"/>${ticks}</svg>
+    <div class="t-legend"><span><i style="background:var(--crit)"></i>勒索软件动态</span><span><i style="background:var(--teal)"></i>钓鱼社工</span></div>`;
+}
+
+function renderProductTop(){
+  const list=(DATA.productTop10||[]).slice(0,10);
+  if(!list.length){ el('productTop').innerHTML='<div class="empty">暂无产品统计，请先运行 enrich_intel.py</div>'; return; }
+  const max=list[0].count||1;
+  el('productTop').innerHTML=`<div class="ptop">`+list.map(p=>`<div class="pt-row"
+    title="${esc(p.vendor)} · KEV ${p.kev||0} · 最高 ${esc(p.topSev||'')} · ${esc((p.samples||[]).join(', '))}">
+    <div class="pt-head"><span class="pt-name">${esc(p.name)}</span><b>${p.count}</b></div>
+    <div class="pt-track"><div class="pt-fill" style="width:${Math.max(4,p.count/max*100).toFixed(1)}%"></div></div>
+    <div class="pt-vendor">${esc(p.vendor)}${p.kev?' · 在野 '+p.kev:''}</div></div>`).join('')+`</div>`;
+}
+
+/* ---------- Tabs + Panel ---------- */
+function renderTabs(){ el('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.type===state.type)); }
+function renderPanel(){
+  const p=el('panel');
+  switch(state.type){
+    case 'vulns':   p.innerHTML=vulnsView();    afterVulns();   break;
+    case 'ransom':  p.innerHTML=ransomView();   afterRansom();  break;
+    case 'leaks':   p.innerHTML=leaksView();    wireSort('leaks');  break;
+    case 'kev':     p.innerHTML=kevView();      wireSort('kev');    break;
+    case 'ipList':  p.innerHTML=ipView();       wireSort('ipList'); break;
+    case 'phishing':p.innerHTML=phishView();    wireSort('phishing'); break;
+    case 'hashLib': p.innerHTML=hashView();     wireSort('hashLib');break;
+    case 'wechat':  p.innerHTML=wxView();       afterWx();      break;
+    case 'sources': p.innerHTML=sourcesView();  afterSources(); break;
+  }
+}
+
+function exploitCell(v){
+  const ex=v.exploits||[];
+  if(!ex.length) return '<td class="exp-cell"><span class="none">—</span></td>';
+  const poc=ex.filter(e=>e.kind==='poc').length, exp=ex.length-poc;
+  const tags=`<span class="exp-tags">${poc?`<span class="exp-badge k-poc">PoC ${poc}</span>`:''}${exp?`<span class="exp-badge k-exp">EXP ${exp}</span>`:''}</span>`;
+  const links=ex.map(e=>`<div><span class="exp-badge ${e.kind==='poc'?'k-poc':'k-exp'}">${esc(e.kind==='poc'?'PoC':'EXP')}</span>
+    <a href="${esc(e.url)}" target="_blank">${esc(e.title||e.source)}</a><div class="src">来源 ${esc(e.source)}${e.detail?' · '+esc(e.detail):''}</div></div>`).join('');
+  return `<td class="exp-cell"><details class="exp-list"><summary class="exp-summary">${tags}</summary><div class="exp-drop">${links}</div></details></td>`;
+}
+
+function vulnsView(){
+  const flt=`<div class="filters">
+    <button data-sev="all" class="${state.sev==='all'?'active':''}">全部</button>
+    <button data-sev="严重" class="${state.sev==='严重'?'active':''}">严重</button>
+    <button data-sev="高危" class="${state.sev==='高危'?'active':''}">高危</button>
+    <button data-sev="中危" class="${state.sev==='中危'?'active':''}">中危</button>
+    <button data-sev="信息" class="${state.sev==='信息'?'active':''}">信息</button>
+    <button data-kev="1" class="${state.kev?'active':''}">仅 KEV</button>
+    <button data-exp="1" class="${state.onlyExp?'active':''}">仅看有脚本</button>
+    <input id="vulnSearch" class="search" placeholder="搜索 CVE / 名称 / 产品…" value="${esc(state.q)}">
+    ${sortBar('vulns')}
+  </div>`;
+  const s=sortState.vulns;
+  const head=`<tr>${thSort('vulns','id','编号')}${thSort('vulns','name','漏洞名称')}<th>类型</th>${thSort('vulns','cvss','CVSS')}${thSort('vulns','sev','等级')}<th>影响产品</th><th>验证/利用脚本</th><th>来源</th></tr>`;
+  return `<div class="panel-title">漏洞情报 <span class="cnt" id="vulnCnt"></span></div>${flt}
+    <div class="tbl-scroll"><table class="grid"><thead>${head}</thead><tbody id="vulnBody"></tbody></table></div>`;
+}
+function vulnRows(){
+  let rows=idx(DATA.vulns||[]);
+  if(state.sev!=='all') rows=rows.filter(v=>v.sev===state.sev);
+  if(state.kev) rows=rows.filter(v=>v.kev);
+  if(state.onlyExp) rows=rows.filter(v=>(v.exploits||[]).length);
+  if(state.q){ const q=state.q.toLowerCase(); rows=rows.filter(v=>(v.id+' '+(v.name||'')+' '+(v.prod||'')).toLowerCase().includes(q)); }
+  return applySort(rows,'vulns');
+}
+function afterVulns(){
+  const draw=()=>{
+    const rows=vulnRows();
+    el('vulnBody').innerHTML=rows.map(v=>`<tr>
+      <td class="mono">${esc(v.id)}</td>
+      <td>${esc(v.name)}${v.kev?'<span class="kev-tag">KEV</span>':''}</td>
+      <td>${esc(v.type||'—')}</td>
+      <td class="mono">${esc(v.cvss||'—')}</td>
+      <td><span class="sev-badge ${sevClass(v.sev)}">${esc(v.sev)}</span></td>
+      <td>${esc(v.prod||'—')}</td>
+      ${exploitCell(v)}
+      <td>${link(v.src)}</td></tr>`).join('');
+    const withEx=rows.filter(v=>(v.exploits||[]).length).length;
+    el('vulnCnt').textContent=`共 ${rows.length} 条 · 含脚本 ${withEx} 条 · 排序 ${sortState.vulns.key==='ingest'?'收录时间':sortState.vulns.key==='published'?'披露时间':sortState.vulns.key} ${sortState.vulns.dir==='asc'?'升序':'降序'}`;
+  };
+  draw(); wireSort('vulns');
+  el('panel').querySelectorAll('[data-sev]').forEach(b=>b.onclick=()=>{state.sev=b.dataset.sev;renderPanel();});
+  el('panel').querySelector('[data-kev]').onclick=()=>{state.kev=!state.kev;renderPanel();};
+  el('panel').querySelector('[data-exp]').onclick=()=>{state.onlyExp=!state.onlyExp;renderPanel();};
+  el('vulnSearch').oninput=e=>{state.q=e.target.value;draw();};
+}
+
+function ransomView(){
+  const all=idx(DATA.ransom||[]);
+  const list=applySort(all.filter(x=>state.ransomTab==='ransom'?x.tag==='勒索':x.tag!=='勒索'),'ransom');
+  const rc=all.filter(x=>x.tag==='勒索').length;
+  const tabs=`<div class="filters">
+    <button data-rt="ransom" class="${state.ransomTab==='ransom'?'active':''}">勒索软件动态 (${rc})</button>
+    <button data-rt="apt" class="${state.ransomTab==='apt'?'active':''}">APT·高级威胁 (${all.length-rc})</button>
+    ${sortBar('ransom')}</div>`;
+  const html=list.map(x=>`<div class="wx-item"><div class="wt">${esc(x.ttl)}</div>
+    ${x.dsc?`<div class="wd">${esc(x.dsc)}</div>`:''}${x.src?`<div class="wm">${link(x.src)}</div>`:''}</div>`).join('');
+  return `<div class="panel-title">${state.ransomTab==='ransom'?'勒索软件动态':'APT·高级威胁'} <span class="cnt">${list.length} 条</span></div>${tabs}
+    <div class="list-scroll">${html||'<div class="empty">暂无</div>'}</div>`;
+}
+function afterRansom(){
+  el('panel').querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{state.ransomTab=b.dataset.rt;renderPanel();});
+  wireSort('ransom');
+}
+
+function leaksView(){
+  const rows=applySort(idx(DATA.leaks||[]),'leaks');
+  const body=rows.map(l=>`<tr><td>${esc(l.sz||'—')}</td><td>${esc(l.ttl)}</td><td>${esc(l.dsc||'')}</td><td>${link(l.src)}</td></tr>`).join('');
+  return `<div class="panel-title">重大数据泄露 <span class="cnt">${rows.length} 条</span></div>${sortBar('leaks')}
+    <div class="tbl-scroll"><table class="grid"><thead><tr>${thSort('leaks','sz','规模')}${thSort('leaks','ttl','事件')}<th>描述</th><th>来源</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function kevView(){
+  const rows=applySort(idx(DATA.kev||[]),'kev');
+  const body=rows.map(k=>`<tr><td class="mono">${esc(k.cve)}</td><td>${esc(k.prod||'—')}</td>
+    <td><span class="sev-badge ${sevClass(k.sev)}">${esc(k.sev)}</span></td>
+    <td>${esc(k.days||'')}</td><td>${esc(k.note||'')}</td><td>${link(k.src)}</td></tr>`).join('');
+  return `<div class="panel-title">CISA KEV 在野利用清单 <span class="cnt">${rows.length} 条</span></div>${sortBar('kev')}
+    <div class="tbl-scroll"><table class="grid"><thead><tr>${thSort('kev','cve','CVE')}<th>产品</th>${thSort('kev','sev','等级')}${thSort('kev','days','状态')}<th>备注</th><th>来源</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function ipView(){
+  const rows=applySort(idx(DATA.ipList||[]),'ipList');
+  const body=rows.map(ip=>`<tr><td class="mono">${esc(ip.ip)}</td><td>${esc(ip.geo||'—')}</td>
+    <td><span class="sev-badge ${sevClass(ip.sev)}">${esc(ip.sev)}</span></td>
+    <td>${esc(ip.type||'—')}</td><td>${esc(ip.first||'—')}</td><td>${esc(ip.last||'—')}</td>
+    <td>${esc(ip.rel||'—')}</td><td>${esc(ip.src||'—')}</td></tr>`).join('');
+  return `<div class="panel-title">恶意 IP 检测 <span class="cnt">${rows.length} 条</span></div>${sortBar('ipList')}
+    <div class="tbl-scroll"><table class="grid"><thead><tr>${thSort('ipList','ip','IP')}<th>地理位置</th>${thSort('ipList','sev','风险')}<th>攻击类型</th><th>首次</th>${thSort('ipList','last','最近')}<th>关联</th><th>来源</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function phishView(){
+  const rows=applySort(idx(DATA.phishing||[]),'phishing');
+  const body=rows.map(p=>{
+    const bad=(DATA.hashLib||[]).some(h=>h.md5&&h.md5===p.md5);
+    return `<tr><td>${esc(p.subject||'—')}</td><td>${esc(p.file||'—')}</td><td class="mono">${esc(p.md5||'—')}</td>
+      <td>${p.md5?(bad?'<span class="sev-badge s-crit">恶意</span>':'—'):'—'}</td>
+      <td>${esc(p.mail||'—')}</td><td>${esc(p.time||'—')}</td><td>${esc(p.ip||'—')}</td><td>${esc(p.status||'—')}</td><td>${link(p.src)}</td></tr>`;
+  }).join('');
+  return `<div class="panel-title">钓鱼社工攻击 <span class="cnt">${rows.length} 条</span></div>${sortBar('phishing')}
+    <div class="tbl-scroll"><table class="grid"><thead><tr>${thSort('phishing','subject','主题')}<th>附件</th><th>MD5</th><th>恶意</th><th>目标邮箱</th>${thSort('phishing','time','时间')}<th>关联IP</th>${thSort('phishing','status','状态')}<th>来源</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function hashView(){
+  const rows=applySort(idx(DATA.hashLib||[]),'hashLib');
+  const body=rows.map(h=>`<tr><td>${esc(h.name||'—')}</td><td class="mono">${esc(h.md5||'—')}</td></tr>`).join('');
+  return `<div class="panel-title">已知恶意哈希库 <span class="cnt">${rows.length} 条</span></div>${sortBar('hashLib')}
+    <div class="tbl-scroll"><table class="grid"><thead><tr>${thSort('hashLib','name','威胁名称')}${thSort('hashLib','md5','MD5')}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function wxView(){
+  const cats=['all','厂商SRC','云厂商SRC','安全媒体','情报机构'];
+  const tabs=`<div class="filters">`+cats.map(c=>`<button data-c="${c}" class="${state.wxCat===c?'active':''}">${c==='all'?'全部':c}</button>`).join('')+`${sortBar('wechat')}</div>`;
+  const pool=idx(state.wxCat==='all'?DATA.wechat:(DATA.wechat||[]).filter(w=>w.src_category===state.wxCat));
+  const list=applySort(pool,'wechat');
+  const html=list.map(w=>`<div class="wx-item">
+    <span class="pill ${CAT_CLASS[w.src_category]||''}">${esc(w.src_category||'')}</span>
+    <span class="pill">${esc(w.tag||'')}</span>
+    <span class="wt" style="margin-left:6px"><a href="${esc(w.url)}" target="_blank">${esc(w.title)}</a></span>
+    <div class="wm">${esc(w.date)} ｜ ${esc(w.source)}</div>
+    ${w.summary?`<div class="wd">${esc(w.summary)}</div>`:''}</div>`).join('');
+  return `<div class="panel-title">国内微信公众号情报 <span class="cnt">${list.length} 条</span></div>${tabs}
+    <div class="list-scroll">${html||'<div class="empty">暂无</div>'}</div>`;
+}
+function afterWx(){ el('panel').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{state.wxCat=b.dataset.c;renderPanel();}); wireSort('wechat'); }
+
+/* ---------- 情报来源管理 + 日期检索 ---------- */
+const POOL_LABEL={vulns:'漏洞',exploits:'脚本',ransom:'勒索/APT',leaks:'泄露',kev:'KEV',ipList:'IP',phishing:'钓鱼',hashLib:'哈希',wechat:'公众号'};
+function anchorDate(){
+  const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(DATA.updateTime||'');
+  return m?new Date(+m[1],+m[2]-1,+m[3]):new Date();
+}
+function isoDate(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function setRange(days){
+  if(!days){ state.dateFrom=''; state.dateTo=''; }
+  else { const t=anchorDate(), f=new Date(t); f.setDate(f.getDate()-(days-1)); state.dateFrom=isoDate(f); state.dateTo=isoDate(t); }
+  state.srcPage=1; state.tlPage=1; renderPanel();
+}
+function dateInRange(d){
+  if(!d) return !state.dateFrom && !state.dateTo;
+  if(state.dateFrom && d<state.dateFrom) return false;
+  if(state.dateTo && d>state.dateTo) return false;
+  return true;
+}
+function sourceInRange(r){
+  if(state.dateFrom||state.dateTo){
+    if(!r.firstDate&&!r.lastDate) return false;
+    if(state.dateTo&&r.firstDate&&r.firstDate>state.dateTo) return false;
+    if(state.dateFrom&&r.lastDate&&r.lastDate<state.dateFrom) return false;
+  }
+  return true;
+}
+function buildItemIndex(){
+  if(ITEM_INDEX) return ITEM_INDEX;
+  const m={};
+  (DATA.vulns||[]).forEach(v=>m['v:'+v.id]={kind:'漏洞',title:v.name,src:v.src,sev:v.sev});
+  (DATA.ransom||[]).forEach((x,i)=>m['r:'+i]={kind:x.tag||'勒索/APT',title:x.ttl,src:x.src});
+  (DATA.leaks||[]).forEach((x,i)=>m['l:'+i]={kind:'数据泄露',title:x.ttl,src:x.src});
+  (DATA.kev||[]).forEach((x,i)=>m['k:'+i]={kind:'CISA KEV',title:x.cve+' '+(x.prod||''),src:x.src});
+  (DATA.ipList||[]).forEach((x,i)=>m['ip:'+i]={kind:'恶意IP',title:x.ip+' '+(x.type||''),src:x.src});
+  (DATA.phishing||[]).forEach((x,i)=>m['p:'+i]={kind:'钓鱼社工',title:x.subject,src:x.src});
+  (DATA.hashLib||[]).forEach((x,i)=>m['h:'+i]={kind:'恶意哈希',title:x.name,src:''});
+  (DATA.wechat||[]).forEach((x,i)=>m['w:'+i]={kind:'公众号情报',title:x.title,src:x.url});
+  return ITEM_INDEX=m;
+}
+function filteredSources(){
+  let list=(DATA.sourceRecords||[]).slice();
+  if(state.srcType!=='all') list=list.filter(r=>r.type===state.srcType);
+  if(state.srcStar) list=list.filter(r=>(state.notes[r.id]||{}).star);
+  if(state.srcQ){ const q=state.srcQ.toLowerCase(); list=list.filter(r=>(r.label+' '+r.type+' '+Object.keys(r.pools||{}).join(' ')).toLowerCase().includes(q)); }
+  return applySort(list.filter(sourceInRange),'sources');
+}
+function filteredTimeline(){
+  const idx=buildItemIndex();
+  let selSet=null;
+  if(state.selectedSrc){
+    const r=(DATA.sourceRecords||[]).find(x=>x.id===state.selectedSrc);
+    selSet=new Set((r&&r.items)||[]);
+  }
+  const out=[];
+  Object.entries(DATA.itemMeta||{}).forEach(([k,v])=>{
+    if(!dateInRange(v.d)) return;
+    if(selSet&&!selSet.has(k)) return;
+    const it=idx[k]||{kind:'其他',title:k,src:''};
+    out.push({k,d:v.d,basis:v.s,kind:it.kind,title:it.title,src:it.src,sev:it.sev});
+  });
+  return applySort(out,'timeline');
+}
+function pager(total,page,which){
+  const size=50, pages=Math.max(1,Math.ceil(total/size));
+  return `<div class="pager"><span>共 ${total} 条 · 第 ${page}/${pages} 页</span>
+    <button data-pg="${which}" data-pv="prev" ${page<=1?'disabled':''}>← 上一页</button>
+    <button data-pg="${which}" data-pv="next" ${page>=pages?'disabled':''}>下一页 →</button></div>`;
+}
+function sourcesView(){
+  const recs=DATA.sourceRecords||[];
+  const types=Array.from(new Set(recs.map(r=>r.type))).sort();
+  const typesHtml=`<select id="srcType"><option value="all">全部类型</option>`+
+    types.map(t=>`<option value="${esc(t)}" ${state.srcType===t?'selected':''}>${esc(t)}</option>`).join('')+`</select>`;
+  const selName=state.selectedSrc?((recs.find(r=>r.id===state.selectedSrc)||{}).label||state.selectedSrc):'';
+  return `<div class="panel-title">情报来源管理 <span class="cnt" id="srcCnt"></span></div>
+  <div class="datebar">
+    <label>日期区间</label>
+    <input type="date" id="dateFrom" value="${esc(state.dateFrom)}"><span style="color:var(--sub)">至</span>
+    <input type="date" id="dateTo" value="${esc(state.dateTo)}">
+    <button class="ctl" data-range="7">近7天</button>
+    <button class="ctl" data-range="30">近30天</button>
+    <button class="ctl" data-range="90">近90天</button>
+    <button class="ctl" data-range="all">全部</button>
+    ${typesHtml}
+    <input class="search" id="srcQ" placeholder="搜索来源名称 / 类型…" value="${esc(state.srcQ)}">
+    <button class="ctl" id="srcStar" title="仅看星标来源">${state.srcStar?'★ 星标中':'☆ 星标'}</button>
+    <button class="ctl" id="srcExport" title="导出当前筛选结果为 CSV">导出 CSV</button>
+  </div>
+  <div class="stat-strip" id="srcStats"></div>
+  <div class="sub-tabs">
+    <button data-sv="sources" class="${state.srcView==='sources'?'active':''}">来源清单 <span id="srcTabCnt"></span></button>
+    <button data-sv="timeline" class="${state.srcView==='timeline'?'active':''}">情报时间线 <span id="tlTabCnt"></span></button>
+    ${selName?`<button id="clearSrc" title="清除来源筛选">筛选来源：${esc(selName)} ✕</button>`:''}
+  </div>
+  <div id="srcContent"></div>
+  <div class="hint">日期依据：NVD 披露日 / 增量收录日 / 情报正文日期为实际时间；「快照见载日」仅表示该条目在该日快照中已存在，是首次收录时间的上界，不等同于披露日。无日期条目仅在未设置日期区间时展示。星标与备注保存在本机浏览器 localStorage，不写回 data.json。</div>`;
+}
+function drawSources(){
+  const recs=DATA.sourceRecords||[], st=DATA.intelStats||{};
+  const filtered=filteredSources(), tl=filteredTimeline();
+  el('srcCnt').textContent=`来源 ${recs.length} 个 · 可检索情报 ${st.datedItems||0} 条`;
+  el('srcTabCnt').textContent='('+filtered.length+')';
+  const tlEl=el('tlTabCnt'); if(tlEl) tlEl.textContent='('+tl.length+')';
+  const recent=(anchorDate()); recent.setDate(recent.getDate()-30); const r30=isoDate(recent);
+  el('srcStats').innerHTML=[
+    ['来源总数',recs.length],['近30天活跃',recs.filter(r=>r.lastDate&&r.lastDate>=r30).length],
+    ['关联情报',st.totalItems||0],['有日期依据',st.datedItems||0],['无日期',st.undatedItems||0]
+  ].map(([l,n])=>`<div class="stat-box"><b>${n}</b><span>${l}</span></div>`).join('');
+
+  if(state.srcView==='sources'){
+    const size=50, page=Math.min(state.srcPage,Math.max(1,Math.ceil(filtered.length/size)));
+    state.srcPage=page;
+    const head=`<tr><th>★</th><th>来源</th><th>类型</th>${thSort('sources','count','情报数')}
+      ${thSort('sources','firstDate','首见')}${thSort('sources','lastDate','最近')}<th>覆盖情报池</th><th>KEV/脚本</th><th>备注</th><th>操作</th></tr>`;
+    const rows=filtered.slice((page-1)*size,page*size).map(r=>{
+      const note=state.notes[r.id]||{};
+      const pools=Object.entries(r.pools||{}).map(([p,n])=>`<span class="pill cat-vendor">${esc(POOL_LABEL[p]||p)} ${n}</span>`).join(' ');
+      return `<tr><td><button class="star-btn ${note.star?'on':''}" data-star="${esc(r.id)}" title="标记星标">${note.star?'★':'☆'}</button></td>
+        <td>${r.sampleUrl?link(r.sampleUrl,r.label):esc(r.label)}</td>
+        <td><span class="pill ${r.type==='厂商SRC'?'cat-vendor':r.type==='官方/情报机构'?'cat-agency':r.type==='安全媒体'?'cat-media':''}">${esc(r.type)}</span></td>
+        <td class="mono">${r.count}</td><td class="mono">${r.firstDate||'—'}</td><td class="mono">${r.lastDate||'—'}</td>
+        <td>${pools||'—'}</td><td class="mono">${r.kev||'—'} / ${r.exploits||'—'}</td>
+        <td><input class="note-input" data-note="${esc(r.id)}" value="${esc(note.text||'')}" placeholder="备注…"></td>
+        <td><button class="ctl" data-open="${esc(r.id)}">查看情报</button></td></tr>`;
+    }).join('');
+    el('srcContent').innerHTML=`<div class="filters">${sortBar('sources')}<span class="hint" style="margin:0">点击表头亦可切换排序</span></div>
+      <div class="tbl-scroll"><table class="grid"><thead>${head}</thead><tbody>${rows||`<tr><td colspan="10" class="empty">无符合条件的来源</td></tr>`}</tbody></table></div>
+      ${pager(filtered.length,page,'src')}`;
+  }else{
+    const size=50, page=Math.min(state.tlPage,Math.max(1,Math.ceil(tl.length/size)));
+    state.tlPage=page;
+    const head=`<tr>${thSort('timeline','d','日期')}<th>依据</th>${thSort('timeline','kind','类型')}
+      ${thSort('timeline','title','标题 / 编号')}${thSort('timeline','src','来源')}</tr>`;
+    const rows=tl.slice((page-1)*size,page*size).map(x=>`<tr>
+      <td class="mono">${esc(x.d)}</td><td><span class="basis-tag">${esc(x.basis||'—')}</span></td>
+      <td><span class="pill ${x.kind==='漏洞'?'cat-vendor':''}">${esc(x.kind)}</span>${x.sev?` <span class="sev-badge ${sevClass(x.sev)}">${esc(x.sev)}</span>`:''}</td>
+      <td>${esc(x.title||'—')}</td><td>${x.src?link(x.src):'<span class="none">—</span>'}</td></tr>`).join('');
+    el('srcContent').innerHTML=`<div class="filters">${sortBar('timeline')}<span class="hint" style="margin:0">按日期区间检索全部情报；点击「查看情报」可限定到单一来源</span></div>
+      <div class="tbl-scroll"><table class="grid"><thead>${head}</thead><tbody>${rows||`<tr><td colspan="5" class="empty">该日期区间内无情报</td></tr>`}</tbody></table></div>
+      ${pager(tl.length,page,'tl')}`;
+  }
+  wireSort(state.srcView==='sources'?'sources':'timeline');
+  el('panel').querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.star; state.notes[id]=state.notes[id]||{};
+    state.notes[id].star=!state.notes[id].star; saveNotes(); drawSources();
+  });
+  el('panel').querySelectorAll('[data-note]').forEach(inp=>inp.onchange=()=>{
+    const id=inp.dataset.note; state.notes[id]=state.notes[id]||{};
+    state.notes[id].text=inp.value; saveNotes();
+  });
+  el('panel').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
+    state.selectedSrc=b.dataset.open; state.srcView='timeline'; state.tlPage=1; renderPanel();
+  });
+  el('panel').querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{
+    const src=b.dataset.pg==='src'; const cur=src?state.srcPage:state.tlPage;
+    const np=b.dataset.pv==='prev'?cur-1:cur+1;
+    if(src) state.srcPage=np; else state.tlPage=np;
+    drawSources(); el('panel').scrollTop=0;
+  });
+}
+function exportSourcesCSV(){
+  const rows=filteredSources().map(r=>[r.label,r.type,r.count,r.firstDate||'',r.lastDate||'',
+    Object.keys(r.pools||{}).join('/'),r.kev||0,r.exploits||0,(state.notes[r.id]||{}).text||'']);
+  const csv='\uFEFF'+[['来源','类型','关联情报数','首见','最近','覆盖池','KEV','脚本','备注'],...rows]
+    .map(a=>a.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='情报来源清单_'+(DATA.updateTime||'').slice(0,10)+'.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function afterSources(){
+  ['dateFrom','dateTo'].forEach(id=>{ const e=el(id); if(e) e.onchange=ev=>{
+    state[id]=ev.target.value; state.srcPage=1; state.tlPage=1; drawSources();
+  }; });
+  el('panel').querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>setRange(b.dataset.range==='all'?0:parseInt(b.dataset.range,10)));
+  el('srcType').onchange=e=>{ state.srcType=e.target.value; state.srcPage=1; drawSources(); };
+  el('srcQ').oninput=e=>{ state.srcQ=e.target.value; state.srcPage=1; drawSources(); };
+  el('srcStar').onclick=()=>{ state.srcStar=!state.srcStar; state.srcPage=1; renderPanel(); };
+  el('srcExport').onclick=exportSourcesCSV;
+  el('panel').querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{
+    state.srcView=b.dataset.sv; state.srcPage=1; state.tlPage=1; renderPanel();
+  });
+  const clr=el('clearSrc'); if(clr) clr.onclick=()=>{ state.selectedSrc=null; state.tlPage=1; renderPanel(); };
+  drawSources();
+}
+
+/* ---------- Snapshot switching ---------- */
+function buildSnapSelect(){
+  const sel=el('snapSelect');
+  let opts='<option value="latest">最新（实时）</option>';
+  SNAPSHOTS.slice().reverse().forEach(s=>{ const i=SNAPSHOTS.indexOf(s); opts+=`<option value="${i}">${esc(s.label)}</option>`; });
+  sel.innerHTML=opts;
+  sel.onchange=()=>{
+    const v=sel.value;
+    Object.assign(DATA, v==='latest'?JSON.parse(JSON.stringify(LATEST)):JSON.parse(JSON.stringify(SNAPSHOTS[parseInt(v,10)].snapshot)));
+    renderAll(true);
+  };
+}
+
+/* ---------- Progress ---------- */
+function updateProgress(){
+  const p=el('panel'), max=p.scrollHeight-p.clientHeight;
+  el('progress').style.width=(max>0?(p.scrollTop/max*100):0)+'%';
+}
+
+/* ---------- Init ---------- */
+function renderAll(reset){
+  if(reset){
+    state.sev='all'; state.kev=false; state.onlyExp=false; state.q='';
+    state.ransomTab='ransom'; state.wxCat='all';
+    state.srcView='sources'; state.selectedSrc=null; state.srcPage=1; state.tlPage=1;
+    resetSort();
+  }
+  ITEM_INDEX=null;
+  renderHeader(); renderKPIs(); renderSeverity(); renderTrend(); renderProductTop(); renderTabs(); renderPanel(); updateProgress();
+}
+buildSnapSelect();
+el('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ state.type=b.dataset.type; renderTabs(); renderPanel(); });
+el('panel').addEventListener('scroll',updateProgress,{passive:true});
+resetSort();
+renderAll(true);
+</script>
+</body>
+</html>

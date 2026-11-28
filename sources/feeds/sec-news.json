@@ -1,0 +1,178 @@
+{
+  "_comment": "安全资讯源清单：增删条目或置 enabled:false 即可自定义；刷新会话只读此文件。kind 目前支持 rss/atom（自动识别），非 RSS 站点由刷新会话用 web_fetch 兜底并以 merge_news.py --add 入库（在 note 里写明抓法即可）。",
+  "feeds": [
+    {
+      "name": "The Hacker News",
+      "url": "https://feeds.feedburner.com/TheHackersNews",
+      "enabled": true,
+      "note": "综合热点/攻击事件（feedburner 偶发超时，刷新会话自动重试+web_fetch兜底）"
+    },
+    {
+      "name": "BleepingComputer",
+      "url": "https://www.bleepingcomputer.com/feed/",
+      "enabled": true,
+      "note": "勒索/漏洞消费侧"
+    },
+    {
+      "name": "SecurityWeek",
+      "url": "https://www.securityweek.com/feed/",
+      "enabled": true,
+      "note": "产业/政策"
+    },
+    {
+      "name": "Krebs on Security",
+      "url": "https://krebsonsecurity.com/feed/",
+      "enabled": true,
+      "note": "深度调查"
+    },
+    {
+      "name": "ESET WeLiveSecurity",
+      "url": "https://www.welivesecurity.com/feed/",
+      "enabled": true,
+      "note": "威胁研究"
+    },
+    {
+      "name": "安全客",
+      "url": "https://api.anquanke.com/data/v1/rss",
+      "enabled": true,
+      "note": "官方 RSS 接口，20 条/次"
+    },
+    {
+      "name": "FreeBuf",
+      "url": "https://www.freebuf.com/feed",
+      "enabled": true,
+      "note": "中文技术"
+    },
+    {
+      "name": "嘶吼",
+      "url": "https://www.4hou.com/feed",
+      "enabled": true,
+      "note": "中文攻防"
+    },
+    {
+      "name": "Dark Reading",
+      "url": "https://www.darkreading.com/rss.xml",
+      "enabled": true,
+      "note": "产业，可能反爬失败"
+    },
+    {
+      "name": "奇安信威胁情报中心",
+      "url": "https://ti.qianxin.com/",
+      "enabled": false,
+      "note": "无公开RSS；启用则刷新会话 web_fetch 首页动态"
+    },
+    {
+      "name": "SANS ISC",
+      "url": "https://isc.sans.edu/rssfsa.txt",
+      "enabled": true,
+      "note": "应急通报（纯文本RSS）"
+    },
+    {
+      "name": "Hackread",
+      "url": "https://hackread.com/feed/",
+      "enabled": true,
+      "note": "综合，可能反爬"
+    },
+    {
+      "name": "启明星辰安全简讯",
+      "url": "https://www.gm7.org/feed",
+      "enabled": true
+    },
+    {
+      "name": "CSO Online",
+      "url": "https://www.csoonline.com/news/rss.xml",
+      "enabled": true
+    },
+    {
+      "name": "Infosecurity Magazine",
+      "url": "https://www.infosecurity-magazine.com/feed/",
+      "enabled": true
+    },
+    {
+      "name": "SecWiki 安全信息聚合",
+      "url": "https://sec-wiki.com/news",
+      "enabled": true,
+      "note": "无 RSS；解析 /news 表格视图（含原文外链，多为微信公众号）",
+      "kind": "html",
+      "adapter": "secwiki"
+    },
+    {
+      "name": "看雪安全社区",
+      "url": "https://www.kanxue.com/rss.xml",
+      "enabled": true
+    },
+    {
+      "name": "Hacker News 首页",
+      "url": "https://hnrss.org/frontpage",
+      "enabled": true,
+      "note": "技术热点噪声偏高，嫌杂可 enabled:false"
+    },
+    {
+      "name": "Check Point Blog",
+      "url": "https://blog.checkpoint.com/feed/",
+      "enabled": true
+    },
+    {
+      "name": "中国人民银行",
+      "url": "https://www.pbc.gov.cn",
+      "enabled": false,
+      "note": "无RSS，由刷新会话 web_search/web_fetch 兜底"
+    },
+    {
+      "name": "国家金融监督管理总局(含行政处罚)",
+      "url": "https://www.nfra.gov.cn",
+      "enabled": false,
+      "note": "无RSS，agent 兜底；处罚类 heat 5"
+    },
+    {
+      "name": "中国证监会(含行政处罚)",
+      "url": "http://www.csrc.gov.cn",
+      "enabled": false,
+      "note": "agent 兜底"
+    },
+    {
+      "name": "全国金融标准化技术委员会",
+      "url": "https://cfstc.pbc.gov.cn/bzgk/",
+      "enabled": false,
+      "note": "agent 兜底，标准立项/发布"
+    },
+    {
+      "name": "等保网",
+      "url": "https://www.djbh.net",
+      "enabled": false,
+      "note": "agent 兜底"
+    },
+    {
+      "name": "TC260 网安标委",
+      "url": "https://www.tc260.org.cn",
+      "enabled": false,
+      "note": "agent 兜底，国标征求意见"
+    },
+    {
+      "name": "CNNVD 国家漏洞库",
+      "url": "https://www.cnnvd.org.cn/",
+      "enabled": false,
+      "note": "漏洞类走 vul-ti 源，此处仅公告"
+    },
+    {
+      "name": "数说安全",
+      "url": "https://www.shushuoanquan.com",
+      "enabled": false,
+      "note": "行业研究，agent 兜底"
+    },
+    {
+      "name": "安全内参 secrss",
+      "url": "https://www.secrss.com/api/articles",
+      "enabled": true,
+      "kind": "json",
+      "adapter": "secrss",
+      "note": "无 RSS，走 JSON 列表 API（20 条/次）"
+    },
+    {
+      "name": "奇安信攻防社区",
+      "url": "https://forum.butian.net/Rss",
+      "enabled": true,
+      "note": "补天论坛（奇安信攻防社区）RSS，技术文章为主"
+    }
+  ]
+}

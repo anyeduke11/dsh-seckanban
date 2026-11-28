@@ -1,0 +1,232 @@
+{
+  "id": "sec-news",
+  "enabled": true,
+  "order": 15,
+  "label": {
+    "zh": "安全资讯",
+    "en": "Sec News"
+  },
+  "renderer": "builtin:generic",
+  "data": {
+    "file": "/Users/duke/Documents/vul-ti/.seckanban/data/sec_news.json",
+    "arrayPointer": "items",
+    "updatedField": "meta.updated",
+    "rawMeta": "meta"
+  },
+  "refresh": {
+    "workdir": "/Users/duke/Documents/vul-ti/.seckanban/data",
+    "manual": true,
+    "promptFile": "sources/prompts/sec-news.md",
+    "auto": {
+      "enabled": true,
+      "time": "10:10",
+      "timeZone": "Asia/Shanghai"
+    }
+  },
+  "views": [
+    {
+      "type": "kpi",
+      "id": "kpi-overview",
+      "title": {
+        "zh": "资讯总览",
+        "en": "Overview"
+      },
+      "cards": [
+        {
+          "label": {
+            "zh": "30天条目",
+            "en": "Items (30d)"
+          },
+          "agg": "count",
+          "highlight": "brand"
+        },
+        {
+          "label": {
+            "zh": "高热 ≥4",
+            "en": "Hot (heat≥4)"
+          },
+          "agg": "countWhere",
+          "field": "heat",
+          "in": [
+            "4",
+            "5"
+          ],
+          "highlight": "error"
+        },
+        {
+          "label": {
+            "zh": "合规监管",
+            "en": "Compliance"
+          },
+          "agg": "countWhere",
+          "field": "category",
+          "in": [
+            "合规监管"
+          ]
+        },
+        {
+          "label": {
+            "zh": "漏洞情报",
+            "en": "Vuln intel"
+          },
+          "agg": "countWhere",
+          "field": "category",
+          "in": [
+            "漏洞情报"
+          ]
+        },
+        {
+          "label": {
+            "zh": "威胁情报",
+            "en": "Threat intel"
+          },
+          "agg": "countWhere",
+          "field": "category",
+          "in": [
+            "威胁情报"
+          ]
+        },
+        {
+          "label": {
+            "zh": "待归类",
+            "en": "Unclassified"
+          },
+          "agg": "countWhere",
+          "field": "category",
+          "in": [
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "table-news",
+      "title": {
+        "zh": "资讯流",
+        "en": "News stream"
+      },
+      "searchFields": [
+        "title",
+        "snippet",
+        "source",
+        "category"
+      ],
+      "defaultSort": {
+        "field": "date",
+        "dir": "desc"
+      },
+      "tieField": "title",
+      "pageSize": 30,
+      "columns": [
+        {
+          "field": "title",
+          "label": {
+            "zh": "标题",
+            "en": "Title"
+          },
+          "type": "text",
+          "width": "33%"
+        },
+        {
+          "field": "category",
+          "label": {
+            "zh": "类别",
+            "en": "Category"
+          },
+          "type": "badge",
+          "width": "9%"
+        },
+        {
+          "field": "heat",
+          "label": {
+            "zh": "热度",
+            "en": "Heat"
+          },
+          "type": "heat",
+          "width": "7%",
+          "optional": true
+        },
+        {
+          "field": "source",
+          "label": {
+            "zh": "来源",
+            "en": "Source"
+          },
+          "type": "text",
+          "width": "11%"
+        },
+        {
+          "field": "date",
+          "label": {
+            "zh": "日期",
+            "en": "Date"
+          },
+          "type": "date",
+          "width": "8%"
+        },
+        {
+          "field": "advice",
+          "label": {
+            "zh": "建议",
+            "en": "Advice"
+          },
+          "type": "advice",
+          "width": "18%"
+        },
+        {
+          "field": "verify_state",
+          "label": {
+            "zh": "验证",
+            "en": "Verify"
+          },
+          "type": "verify",
+          "width": "6%",
+          "optional": true
+        },
+        {
+          "field": "url",
+          "label": {
+            "zh": "原文",
+            "en": "Link"
+          },
+          "type": "url",
+          "width": "5%"
+        }
+      ]
+    },
+    {
+      "type": "bar",
+      "id": "bar-category",
+      "title": {
+        "zh": "类别分布",
+        "en": "By category"
+      },
+      "field": "category",
+      "top": 8,
+      "row": "dist"
+    },
+    {
+      "type": "bar",
+      "id": "bar-source",
+      "title": {
+        "zh": "来源分布",
+        "en": "By source"
+      },
+      "field": "source",
+      "top": 10,
+      "row": "dist"
+    },
+    {
+      "type": "trend",
+      "id": "trend-date",
+      "title": {
+        "zh": "发布趋势（30天）",
+        "en": "Publish trend (30d)"
+      },
+      "dateField": "date",
+      "days": 30,
+      "row": "dist"
+    }
+  ]
+}
