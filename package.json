@@ -1,6 +1,6 @@
 {
   "name": "@local/seckanban",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "private": true,
   "type": "module",
   "description": "SecKanban: single-sidebar security intelligence kanban for DeepSeek Harness, growable via skill import.",
@@ -8,15 +8,22 @@
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
-    "./locale/*.json": "./locale/*.json"
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
   },
   "files": [
     "index.js",
     "client.js",
     "icon.svg",
+    "cordis.patch.yml",
     "locale/",
     "sources/",
-    "docs/"
+    "docs/",
+    "!**/__pycache__/**",
+    "!*.pyc",
+    "!**/.ima_sync_state.json",
+    "!**/*.bak-*",
+    "!**/.DS_Store"
   ],
   "dsh": {
     "bundle": {

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "SecKanban",
-    "description": "Single sidebar entry for growable security-intelligence kanbans; each imported skill becomes a source tab with auto/manual refresh.",
+    "description": "Single-sidebar security intelligence kanban for DeepSeek Harness. Open the sidebar entry 'SecKanban' to get one board where every imported skill becomes its own source tab (Vuln Intel, Bid News, Sec News, Papers, AI Frontier), each with KPI cards, trend and top-product charts, plus searchable, filterable tables with 'Export CSV'. Switch source with the tab strip, trigger collection with 'Immediate refresh' or the daily 'Auto refresh (daily)' schedule, and add a source with 'Import Skill' - it is analysed in a background session and only becomes a tab after you confirm 'Enable this source'. 'Delete' removes only the manifest and its daily job; refresh manuals, pipeline scripts and collected data stay on disk. Limits: the board renders inside the current session, refreshes run as background agent sessions, and a source that was never refreshed shows 'No data yet'.",
     "detail": "docs/DETAIL.md"
   }
 }

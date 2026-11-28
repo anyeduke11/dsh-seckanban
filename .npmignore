@@ -1,0 +1,23 @@
+# npm pack ignores .gitignore when this file exists — keep both lists in sync.
+
+# plugin runtime state (never ships)
+.seckanban/
+_ref/
+.DS_Store
+
+# local env & tooling
+.venv
+__pycache__/
+*.pyc
+.pytest_cache/
+*.bak-*
+
+# skill runtime state
+.ima_sync_state.json
+
+# eval fixtures contain answer keys — keep out of the public repo
+fixtures/
+
+# repo metadata
+.git/
+.github/
