@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecKanban · awesome-dsh-plugin 收录发布报告</title>
+<style>
+  :root{
+    --bg:#0A0E14; --panel:#11161F; --panel2:#0D1219; --line:#1F2630;
+    --fg:#E6EDF3; --muted:#8B98A9; --blue:#58A6FF; --red:#F85149;
+    --green:#3FB950; --amber:#D29922; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:960px;margin:0 auto;padding:48px 24px 96px}
+  header{border-bottom:1px solid var(--line);padding-bottom:28px;margin-bottom:36px}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--blue);text-transform:uppercase}
+  h1{font-size:34px;line-height:1.2;margin:12px 0 8px;font-weight:800;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:16px;margin:0}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .chip{font-family:var(--mono);font-size:12px;padding:5px 10px;border-radius:6px;
+    background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+  .chip b{color:var(--fg);font-weight:600}
+  h2{font-size:20px;margin:44px 0 14px;padding-top:8px;border-top:1px solid var(--line);padding-top:28px}
+  h2:first-of-type{border-top:0;padding-top:0}
+  h3{font-size:15px;margin:24px 0 8px;color:var(--fg);font-weight:700}
+  p{margin:0 0 14px}
+  .lead{font-size:16px;color:var(--fg)}
+  a{color:var(--blue);text-decoration:none;word-break:break-all}
+  a:hover{text-decoration:underline}
+  code{font-family:var(--mono);font-size:12.5px;background:#161B22;border:1px solid var(--line);
+    padding:1.5px 5px;border-radius:4px;color:#C9D1D9}
+  pre{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:16px 18px;
+    overflow-x:auto;margin:0 0 16px}
+  pre code{background:none;border:0;padding:0;font-size:12.5px;line-height:1.7;color:#C9D1D9}
+  table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:14px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+  td.mono,th.mono{font-family:var(--mono);font-size:12.5px}
+  tr:last-child td{border-bottom:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:0 0 18px}
+  .status{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12px;
+    padding:4px 10px;border-radius:999px;border:1px solid currentColor;font-weight:600}
+  .s-pass{color:var(--green)} .s-wait{color:var(--amber)} .s-fail{color:var(--red)} .s-info{color:var(--blue)}
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+  ul{margin:0 0 16px;padding-left:22px}
+  li{margin:0 0 7px}
+  .kv{display:grid;grid-template-columns:190px 1fr;gap:6px 16px;font-size:14px}
+  .kv dt{color:var(--muted)} .kv dd{margin:0;font-family:var(--mono);font-size:12.5px;word-break:break-all}
+  .note{border-left:3px solid var(--blue);background:#0D1A2B;padding:12px 16px;border-radius:0 8px 8px 0;margin:0 0 16px;font-size:14px}
+  .note.warn{border-color:var(--amber);background:#1D1808}
+  .note.ok{border-color:var(--green);background:#0D1A11}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 18px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .stat .n{font-size:24px;font-weight:800;letter-spacing:-.02em}
+  .stat .l{font-size:12px;color:var(--muted);margin-top:2px}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  @media(max-width:640px){.kv{grid-template-columns:1fr} h1{font-size:27px} .wrap{padding:32px 16px 72px}}
+  @media print{body{background:#fff;color:#111} .card,.stat,pre{background:#f6f8fa}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">awesome-dsh-plugin · Submission Report</div>
+  <h1>SecKanban 收录申请发布报告</h1>
+  <p class="sub">DeepSeek Harness 只读安全情报看板 → awesome-dsh-plugin 社区清单</p>
+  <div class="meta">
+    <span class="chip">PR <b>#19586</b></span>
+    <span class="chip">category <b>security</b></span>
+    <span class="chip">version <b>0.0.1</b></span>
+    <span class="chip">报告生成 <b>2026-11-28</b></span>
+  </div>
+</header>
+
+<h2>1 · 结论</h2>
+<p class="lead">申请已提交。条目文件与两份生成后的 README 已推送到 fork 并开 PR；唯一未达标项是<strong>仓库创建时长</strong>，该项由上游 <code>regate.yml</code> 每 6 小时自动重跑，无需人工干预即可转绿。</p>
+
+<div class="card">
+  <dl class="kv">
+    <dt>Pull Request</dt><dd><a href="https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/19586">#19586 — Add anyeduke11/dsh-seckanban</a></dd>
+    <dt>清单条目文件</dt><dd>data/plugins/anyeduke11__dsh-seckanban.yml</dd>
+    <dt>插件仓库</dt><dd><a href="https://github.com/anyeduke11/dsh-seckanban">github.com/anyeduke11/dsh-seckanban</a></dd>
+    <dt>Fork / 分支</dt><dd><a href="https://github.com/anyeduke11/awesome-dsh-plugin/tree/add-seckanban">anyeduke11/awesome-dsh-plugin</a> @ <code>add-seckanban</code></dd>
+    <dt>提交</dt><dd>c06bfe2（fork 分支）· e4ed5df（插件仓库 HEAD）</dd>
+    <dt>清单条目总数</dt><dd>13,581（本条目为唯一新增行）</dd>
+  </dl>
+</div>
+
+<h2>2 · 提交物</h2>
+<p>按 <a href="https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/contributing.md">contributing.md</a>，一次收录 = <code>data/plugins/</code> 下一个 YAML 文件。本 PR 共 3 个文件、+10 行：</p>
+
+<table>
+  <thead><tr><th>文件</th><th class="mono">变更</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">data/plugins/anyeduke11__dsh-seckanban.yml</td><td class="mono">+8</td><td>收录条目本体（唯一必需文件）</td></tr>
+    <tr><td class="mono">README.md</td><td class="mono">+1</td><td><code>generate-readme.mjs</code> 生成的 security 段行</td></tr>
+    <tr><td class="mono">README.zh.md</td><td class="mono">+1</td><td>同上的中文生成行</td></tr>
+  </tbody>
+</table>
+
+<div class="note">两份 README 由仓库自带脚本生成后一并提交；<code>pr-check.yml</code> 同时接受「只交 yml」和「yml + 重新生成」两种形态，已选后者以便人工核对生成行。生成行落在 security 段第 12432 行，未触碰任何其他条目。</div>
+
+<h3>2.1 条目内容</h3>
+<pre><code>url: https://github.com/anyeduke11/dsh-seckanban
+name: anyeduke11/dsh-seckanban
+category: security
+description:
+  en: 'Read-only security-intelligence kanban for DeepSeek Harness. Five built-in sources
+      (vulnerabilities, security tenders, security news, arXiv papers, AI frontier) appear as
+      sidebar tabs with KPI cards, severity/trend charts and a searchable detail table.
+      Importing a skill zip adds a new tab; a scheduled agent refreshes each source by reading
+      its own manifest and prompt, writing only inside its workdir, and the plugin never writes
+      to business data files. Installs from a prebuilt tarball, so no build step or API key
+      is needed.'
+  zh: 'DeepSeek Harness 的只读安全情报看板。五个内置数据源（漏洞、安全标讯、安全资讯、arXiv
+      论文、AI 前沿）以侧栏页签呈现，含 KPI 卡片、级别与趋势图表和可搜索的明细表。导入 Skill
+      压缩包即可新增页签；定时 agent 按各自的 manifest 与 prompt 刷新，只写入自己的工作目录，
+      插件不修改业务数据文件。附带预构建 tarball，免构建、无需配置 API Key。'
+icon: https://raw.githubusercontent.com/anyeduke11/dsh-seckanban/main/assets/icon-180.png
+tarball: https://github.com/anyeduke11/dsh-seckanban/releases/latest/download/local-seckanban-0.0.1.tgz</code></pre>
+
+<div class="grid">
+  <div class="stat"><div class="n">security</div><div class="l">分类（清单已有 🔒 段）</div></div>
+  <div class="stat"><div class="n">en + zh</div><div class="l">双语描述，均一句以句号结尾</div></div>
+  <div class="stat"><div class="n">180 × 180</div><div class="l">storefront 位图图标</div></div>
+  <div class="stat"><div class="n">620.9 KB</div><div class="l">预构建 tarball</div></div>
+</div>
+
+<h2>3 · 合规自查</h2>
+<p>对照 <code>contributing.md</code> 的硬性要求逐条核对，每条都落到仓库里的实际文件：</p>
+
+<table>
+  <thead><tr><th style="width:34%">要求</th><th style="width:90px">状态</th><th>证据</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>package.json 声明 <code>dsh.bundle</code>（最常见被拒原因）</td>
+      <td><span class="status s-pass"><span class="dot"></span>PASS</span></td>
+      <td><code>package.json</code> → <code>"dsh": {"bundle": {"patch": "./cordis.patch.yml"}, "client": {"platform": "web", …}}</code></td>
+    </tr>
+    <tr>
+      <td>仓库根有 <code>cordis.patch.yml</code></td>
+      <td><span class="status s-pass"><span class="dot"></span>PASS</span></td>
+      <td><code>- insert:\n    - id: seckanban\n      name: '@local/seckanban'</code></td>
+    </tr>
+    <tr>
+      <td>真实可用代码，非占位 / 纯 README</td>
+      <td><span class="status s-pass"><span class="dot"></span>PASS</span></td>
+      <td>host 入口 <code>index.js</code> 1146 行 + <code>client.js</code> 2124 行 + 5 个 renderer + 24 个采集脚本</td>
+    </tr>
+    <tr>
+      <td>仓库至少创建满 1 天（CI 自动查）</td>
+      <td><span class="status s-fail"><span class="dot"></span>failure（age）</span></td>
+      <td>仓库创建于 <code>2026-11-28T01:44:46Z</code>，出结论时 0.4 天。gate 判定文案原文即写明"age bar is the only thing failing here … clear in about 14h，无需重开"；<code>regate.yml</code> 每 6 小时对失败 PR 重跑，约 11-29T01:44Z 后自行转绿</td>
+    </tr>
+    <tr>
+      <td>项目活跃维护</td>
+      <td><span class="status s-pass"><span class="dot"></span>PASS</span></td>
+      <td>仓库非归档、非 fork；最近 push <code>2026-11-28T10:21:55Z</code></td>
+    </tr>
+    <tr>
+      <td>为仓库添加 <code>dsh-plugin</code> topic</td>
+      <td><span class="status s-pass"><span class="dot"></span>PASS</span></td>
+      <td>topics = <code>["dsh-plugin"]</code></td>
+    </tr>
+    <tr>
+      <td>描述只说功能，无营销词；数字与 API 名可被代码核对</td>
+      <td><span class="status s-pass"><span class="dot"></span>PASS</span></td>
+      <td>「Five built-in sources」= <code>sources/</code> 下 5 个 manifest；三个工具名、<code>/seckanban/api/status</code>、<code>Export CSV</code> 均在 <code>index.js</code> / <code>client.js</code> 中存在</td>
+    </tr>
+    <tr>
+      <td>分类贴合实际用途</td>
+      <td><span class="status s-pass"><span class="dot"></span>PASS</span></td>
+      <td>安全情报聚合，归入已从 tools 拆出的 <code>security</code></td>
+    </tr>
+    <tr>
+      <td>不与现有条目重复</td>
+      <td><span class="status s-pass"><span class="dot"></span>PASS</span></td>
+      <td>对全部 13,581 个条目做大小写不敏感检索，<code>seckanban</code> / <code>anyeduke11</code> 命中数均为 0</td>
+    </tr>
+    <tr>
+      <td>不是纯聚合 meta-package</td>
+      <td><span class="status s-pass"><span class="dot"></span>PASS</span></td>
+      <td>自带 panel、routes、refresh agent；<code>package.json</code> 无任何 dependencies</td>
+    </tr>
+    <tr>
+      <td>（推荐）提供预构建 tarball</td>
+      <td><span class="status s-pass"><span class="dot"></span>DONE</span></td>
+      <td>Release <code>v0.0.1</code> 资产 <code>local-seckanban-0.0.1.tgz</code>，已用 <code>tarball:</code> 字段指向 <code>releases/latest/download/</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="note ok"><strong>已本地预检。</strong>用仓库自带的 <code>scripts/check-submission.mjs</code> 逻辑对条目做了解析校验：YAML 合法、6 个字段齐全、<code>url</code> 与仓库地址逐字一致、<code>category</code> 在合法取值表内、<code>description.en</code> 528 字符 / <code>description.zh</code> 204 字符、无冒号空格导致的解析歧义。生成脚本 <code>generate-readme.mjs</code> 跑通，diff 仅新增本条目两行。</div>
+
+<h2>4 · CI 流水线</h2>
+<p>上游 CI 分三段，前两段由 <code>pull_request</code> 事件触发，第三段是仓库维护者的人工阅读：</p>
+
+<table>
+  <thead><tr><th>Workflow</th><th>作用</th><th style="width:110px">本 PR</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">PR check</td><td>fork 安全护栏、yml 扩展名、路径深度、生成行必须有条目源、README 与 data 一致、awesome-lint、条目回归测试、能力披露测试</td><td><span class="status s-wait"><span class="dot"></span>运行中</span></td></tr>
+    <tr><td class="mono">Submission gate</td><td>用带 token 的 <code>workflow_run</code> 上下文校验 <code>dsh.bundle</code>、仓库年龄、提交数</td><td><span class="status s-wait"><span class="dot"></span>待 PR check 完成</span></td></tr>
+    <tr><td class="mono">维护者人工评审</td><td>读目标仓库代码、核对声明、看分类是否贴切、查是否已被覆盖、查源码有无可疑行为</td><td><span class="status s-info"><span class="dot"></span>排队中</span></td></tr>
+  </tbody>
+</table>
+
+<h3>4.1 年龄门槛的预期行为</h3>
+<div class="note warn"><strong>这是当前唯一的红项，且是设计如此。</strong> <code>check-submission.mjs</code> 中 <code>MIN_AGE_DAYS = 1</code>，对不足 1 天的仓库给出的原文是：</div>
+<pre><code>repository is 0.4 days old (needs 1) — nothing to do: this check re-runs by itself
+and should clear in about 15h. No need to resubmit, push, or close and reopen;
+the age bar is the only thing failing here.</code></pre>
+<p>这段文案专门匹配 <code>regate.yml</code> 的 <code>/days old/</code> 规则；该 workflow 由 <code>cron: '19 */6 * * *'</code> 驱动，重跑后 verdict 自行翻转。因此本 PR 的正确处置是<strong>放着不动</strong>，PR 正文的勾选框也已如实标为未勾选并附说明，避免维护者误读为遗漏。</p>
+
+<h3>4.2 维护者评审要点（已预先备好答案）</h3>
+<table>
+  <thead><tr><th style="width:30%">评审会问</th><th>仓库中的答案</th></tr></thead>
+  <tbody>
+    <tr><td>代码是否兑现条目声明？</td><td>「五个内置数据源」= <code>sources/vul-ti.json</code>、<code>sources/bid-news.json</code>、<code>sources/sec-news.json</code>、<code>sources/arxiv.json</code>、<code>sources/ai-news.json</code>，均 <code>enabled: true</code>；侧栏页签、KPI 卡片、级别/趋势图表、明细表与导出 CSV 均由 <code>client.js</code> 的 5 个 renderer 实现</td></tr>
+    <tr><td>「只读」是否成立？</td><td>插件对业务数据文件零写入；唯一写入发生在后台刷新会话自己的 workdir 内（<code>DESIGN.md</code> 与 <code>docs/GUIDE.en.md</code> 均有说明）</td></tr>
+    <tr><td>源码有无可疑行为？</td><td>无混淆代码；<code>package.json</code> 零依赖；<code>cordis.patch.yml</code> 只做一处 insert；网络访问仅用于各数据源的公开采集与宿主自身的 API，无凭据读取</td></tr>
+    <tr><td>安装时会不会有意外行为？</td><td>预构建 tarball 经 <code>npm pack</code> 产出，66 个条目、解包约 1.29 MB；本地解包复跑冒烟 5/5 通过（契约、locale + detail 文档、host <code>apply()</code> 注册 <code>/seckanban/api</code> 与三个工具、client slot 注册、5 份 manifest）</td></tr>
+  </tbody>
+</table>
+
+<h2>5 · 插件交付基线</h2>
+<p>清单收录的前提之一是「真实可用代码」，以下为本次随附发布包的实测基线：</p>
+
+<div class="grid">
+  <div class="stat"><div class="n">0.0.1</div><div class="l">package.json version</div></div>
+  <div class="stat"><div class="n">66</div><div class="l">tarball 条目</div></div>
+  <div class="stat"><div class="n">5 / 5</div><div class="l">本地冒烟通过项</div></div>
+  <div class="stat"><div class="n">0</div><div class="l">runtime dependencies</div></div>
+</div>
+
+<table>
+  <thead><tr><th>资产</th><th class="mono">值</th></tr></thead>
+  <tbody>
+    <tr><td>Release</td><td class="mono"><a href="https://github.com/anyeduke11/dsh-seckanban/releases/tag/v0.0.1">v0.0.1</a> · 2026-11-28T04:32:24Z</td></tr>
+    <tr><td>tarball</td><td class="mono">local-seckanban-0.0.1.tgz · 635,816 B</td></tr>
+    <tr><td>sha256（本地解包复验）</td><td class="mono">4fd0a9f309d02825bae266dbd3b00727 658d1bc8f65893fd2597a0af0e16900a</td></tr>
+    <tr><td>Release 页下载计数</td><td class="mono">4</td></tr>
+    <tr><td>插件 about 预览图</td><td class="mono">docs/preview.svg (640×300) · docs/preview.zh.svg</td></tr>
+    <tr><td>文档</td><td class="mono">README.md · docs/GUIDE(.en).md · docs/MANIFEST_SPEC.md · CHANGELOG.md</td></tr>
+  </tbody>
+</table>
+
+<h3>5.1 内置数据源</h3>
+<table>
+  <thead><tr><th>页签</th><th>来源</th><th class="mono">renderer</th><th class="mono">自动刷新</th></tr></thead>
+  <tbody>
+    <tr><td>漏洞情报 Vuln Intel</td><td>vul-ti skill</td><td class="mono">builtin:vul-ti</td><td class="mono">每日 10:00</td></tr>
+    <tr><td>标讯情报 Bid News</td><td>bid-news-collection skill</td><td class="mono">builtin:generic</td><td class="mono">每日 10:00</td></tr>
+    <tr><td>安全资讯 Sec News</td><td>内置流水线</td><td class="mono">builtin:generic</td><td class="mono">每日 10:10</td></tr>
+    <tr><td>论文研究 Papers</td><td>内置流水线</td><td class="mono">builtin:generic</td><td class="mono">每日 10:20</td></tr>
+    <tr><td>AI 前沿 AI Frontier</td><td>内置流水线</td><td class="mono">builtin:generic</td><td class="mono">按 skill 配置</td></tr>
+  </tbody>
+</table>
+<p>导入 Skill 压缩包后，新数据源会以 <code>pending</code> 区出现在页签条末尾，须经 UI 点「启用该源」才生效 —— 激活是人工决定，不自动发生。</p>
+
+<h2>6 · 时间线与后续</h2>
+<table>
+  <thead><tr><th class="mono">时间 (UTC)</th><th>事件</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">11-28 01:44</td><td>插件仓库创建</td></tr>
+    <tr><td class="mono">11-28 04:32</td><td>Release <code>v0.0.1</code> 与预构建 tarball 发布</td></tr>
+    <tr><td class="mono">11-28 10:21</td><td>图标提交 <code>e4ed5df</code> 推入 main</td></tr>
+    <tr><td class="mono">11-28 11:0x</td><td>Fork 建立、分支 <code>add-seckanban</code> 推送、<a href="https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/19586">#19586</a> 开 PR</td></tr>
+    <tr><td class="mono">11-28 11:13</td><td><code>PR check</code> 启动（job 140960049837）</td></tr>
+    <tr><td class="mono">11-28 11:47</td><td><code>PR check</code> 完成 —— success（末尾 Build 步骤在 runner 队列里等了 33 分钟，与条目无关）</td></tr>
+    <tr><td class="mono">11-28 11:49</td><td><code>Submission gate</code> 完成 —— failure，仅年龄一项（"repository is 0.4 days old (needs 1) … clear in about 14h"），<code>PR #19586</code> 状态 UNSTABLE</td></tr>
+    <tr><td class="mono">≈ 11-29 01:44</td><td>仓库满 24 小时；下次 <code>regate.yml</code> 定时重跑（UTC 00:19/06:19/12:19/18:19）后 <code>Submission gate</code> 预期转绿</td></tr>
+  </tbody>
+</table>
+
+<h3>6.1 待办</h3>
+<ul>
+  <li>等 <code>PR check</code> 与 <code>Submission gate</code> 出结论 —— 已出：check=success，gate=failure（仅 age）。无需任何操作，等 <code>regate.yml</code> 定时重跑转绿（约 11-29T01:44Z 后）。</li>
+  <li>若维护者通过 PR 评论要求改措辞，只改 <code>data/plugins/anyeduke11__dsh-seckanban.yml</code> 一行后重新生成 README —— 不要手工编辑生成区。</li>
+  <li>合并后 <code>sync-readme.yml</code> 会在 main 上重跑生成，条目自动进入 <a href="https://github.com/awesome-dsh-plugin/awesome-dsh-plugin">README</a> 的 🔒 Security 段与市场页。</li>
+  <li>若希望去掉源码安装路径，可后续发布 scoped npm 包（<code>@local/seckanban</code> 目前非公开包），免 <code>allowBuilds</code> 构建授权。</li>
+</ul>
+
+<div class="foot">
+  SecKanban · awesome-dsh-plugin 收录发布报告 · 生成于 2026-11-28 ·
+  数据源：插件仓库 <code>anyeduke11/dsh-seckanban</code> @ <code>e4ed5df</code>、清单仓库 <code>awesome-dsh-plugin/awesome-dsh-plugin</code> @ <code>1114fac</code>、PR <code>#19586</code>
+</div>
+
+</div>
+</body>
+</html>
